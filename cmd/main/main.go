@@ -5,6 +5,7 @@ import (
 	"os"
 
 	"github.com/joho/godotenv"
+	"github.com/tudemaha/toode/pkg/controllers"
 	"github.com/tudemaha/toode/pkg/mongodb"
 	"github.com/tudemaha/toode/pkg/server"
 )
@@ -16,6 +17,7 @@ func main() {
 		}
 	}
 
-	mongodb.StartConnection()
+	db := mongodb.StartConnection()
+	controllers.InitializeControllers(db)
 	server.StartServer()
 }
