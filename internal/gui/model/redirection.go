@@ -12,7 +12,7 @@ type Redirection struct {
 	Shorten        string         `bson:"shorten"`
 	URL            string         `bson:"url"`
 	AccessCount    uint           `bson:"access_count"`
-	CollectionID   *bson.ObjectID `bson:"collection_id,omitempty"`
+	CollectionID   *bson.ObjectID `bson:"collection_id"`
 	IsActive       bool           `bson:"is_active"`
 	IsShow         bool           `bson:"is_show"`
 	CreatedAt      time.Time      `bson:"created_at"`

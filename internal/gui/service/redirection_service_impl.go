@@ -51,6 +51,7 @@ func (rs *redirectionServiceImpl) GetAll(collectionID *string, isShow *bool) (*[
 		for _, rawRedirection := range *rawRedirections {
 			redirection := dto.RedirectionData{
 				ID:             rawRedirection.ID.Hex(),
+				Title:          rawRedirection.Title,
 				Shorten:        rawRedirection.Shorten,
 				URL:            rawRedirection.URL,
 				AccessCount:    rawRedirection.AccessCount,
@@ -76,12 +77,15 @@ func (rs *redirectionServiceImpl) Update(id string, redirection dto.CreateRedire
 		return err
 	}
 
+	now := time.Now()
 	if rawRedirection != nil {
 		rawRedirection.Title = redirection.Title
 		rawRedirection.Shorten = redirection.Shorten
 		rawRedirection.URL = redirection.URL
 		rawRedirection.IsActive = redirection.IsActive
 		rawRedirection.IsShow = redirection.IsShow
+		rawRedirection.CollectionID = nil
+		rawRedirection.UpdatedAt = &now
 
 		if redirection.CollectionID != nil {
 			bsonCollectionID, _ := bson.ObjectIDFromHex(*redirection.CollectionID)
