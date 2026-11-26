@@ -3,7 +3,6 @@ package controller
 import (
 	"net/http"
 	"os"
-	"strings"
 
 	"github.com/tudemaha/toode/internal/shortener/service"
 )
@@ -14,19 +13,13 @@ type shortenerController struct {
 
 func (sc *shortenerController) shortenerSolverHandler() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != "GET" {
-			http.Error(w, "Not Found", http.StatusNotFound)
-		}
-
-		paths := strings.Split(r.URL.Path, "/")
-
-		// paths[2] is the shorten url
-		if len(paths) != 2 || paths[1] == "" {
+		shorten := r.PathValue("shorten")
+		if shorten == "" {
 			http.Redirect(w, r, os.Getenv("DEFAULT_REDIRECT"), http.StatusSeeOther)
 			return
 		}
 
-		url, err := sc.ss.GetRedirection(paths[1])
+		url, err := sc.ss.GetRedirection(shorten)
 		if err != nil {
 			http.Redirect(w, r, os.Getenv("DEFAULT_REDIRECT"), http.StatusSeeOther)
 			return
@@ -37,7 +30,7 @@ func (sc *shortenerController) shortenerSolverHandler() http.HandlerFunc {
 }
 
 func (sc *shortenerController) InitializeController() {
-	http.Handle("/", sc.shortenerSolverHandler())
+	http.Handle("GET /{shorten}", sc.shortenerSolverHandler())
 }
 
 func NewShortenerController(ss service.ShortenerService) *shortenerController {
