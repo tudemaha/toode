@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>toode — Admin</title>
+    <title>to → {{ .PageTitle }} — Admin</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/htmx.org@2.0.4"></script>
     <script
@@ -25,9 +25,14 @@
         <div
           class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-lg shadow-indigo-500/20 text-2xl font-bold text-white mb-3"
         >
-          t
+          {{ .ProfileInitial }}
         </div>
-        <h1 class="text-2xl font-bold tracking-tight text-white">toode</h1>
+        <h1 class="text-2xl font-bold tracking-tight text-white">
+          to → {{ .PageTitle }}
+        </h1>
+        <p class="text-sm text-slate-400 mt-1">
+          {{ .ProfileName }}'s Personal Link Organizer
+        </p>
         <div class="mt-3 flex items-center justify-center gap-2">
           <a
             href="/"
@@ -121,7 +126,9 @@
                 />
               </div>
               <div>
-                <label class="block text-xs text-slate-400 mb-1">Short Slug</label>
+                <label class="block text-xs text-slate-400 mb-1"
+                  >Short Slug</label
+                >
                 <input
                   type="text"
                   name="shorten"
@@ -132,7 +139,9 @@
               </div>
             </div>
             <div>
-              <label class="block text-xs text-slate-400 mb-1">Destination URL</label>
+              <label class="block text-xs text-slate-400 mb-1"
+                >Destination URL</label
+              >
               <input
                 type="url"
                 name="url"
@@ -219,7 +228,9 @@
               </button>
             </div>
             <div>
-              <label class="block text-xs text-slate-400 mb-1">Collection Name</label>
+              <label class="block text-xs text-slate-400 mb-1"
+                >Collection Name</label
+              >
               <input
                 type="text"
                 name="name"
@@ -266,7 +277,9 @@
             >
               Uncategorized
             </h2>
-            <span class="text-xs text-slate-500">{{ len .UncategorizedLinks }}</span>
+            <span class="text-xs text-slate-500"
+              >{{ len .UncategorizedLinks }}</span
+            >
           </div>
           <div class="space-y-3">
             {{ range $link := .UncategorizedLinks }}
@@ -284,7 +297,8 @@
                       target="_blank"
                       class="font-semibold text-white hover:text-indigo-300 hover:underline block truncate"
                     >
-                      {{ if $link.Title }}{{ $link.Title }}{{ else }}/{{ $link.Shorten }}{{ end }}
+                      {{ if $link.Title }}{{ $link.Title }}{{ else }}/{{
+                      $link.Shorten }}{{ end }}
                     </a>
                     <p class="text-xs text-slate-400 truncate mt-0.5">
                       {{ $link.URL }}
@@ -302,11 +316,23 @@
                 >
                   <button
                     type="button"
+                    title="Copy short link"
                     @click="navigator.clipboard.writeText(window.location.origin + '/{{ $link.Shorten }}'); copied = true; setTimeout(() => copied = false, 1500)"
-                    class="px-2.5 py-1 rounded-lg bg-slate-800 text-indigo-400 hover:bg-slate-700 font-mono transition"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 text-indigo-400 hover:bg-slate-700 font-mono cursor-copy transition"
                   >
-                    <span x-show="!copied">/{{ $link.Shorten }} · copy</span>
-                    <span x-show="copied" x-cloak class="text-emerald-400">Copied!</span>
+                    <span x-show="!copied" class="inline-flex items-center gap-1.5">
+                      <span>/{{ $link.Shorten }}</span>
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-3.5 h-3.5 opacity-75" aria-hidden="true">
+                        <path d="M7 3.5A1.5 1.5 0 018.5 2h3.879a1.5 1.5 0 011.06.44l3.122 3.12A1.5 1.5 0 0117 6.622V12.5a1.5 1.5 0 01-1.5 1.5h-1v-3.379a3 3 0 00-.879-2.121L10.5 5.379A3 3 0 008.379 4.5H7v-1z" />
+                        <path d="M4.5 6A1.5 1.5 0 003 7.5v9A1.5 1.5 0 004.5 18h7a1.5 1.5 0 001.5-1.5v-5.879a1.5 1.5 0 00-.44-1.06L9.44 6.439A1.5 1.5 0 008.378 6H4.5z" />
+                      </svg>
+                    </span>
+                    <span x-show="copied" x-cloak class="inline-flex items-center gap-1 text-emerald-400">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-3.5 h-3.5" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd" />
+                      </svg>
+                      <span>Copied!</span>
+                    </span>
                   </button>
 
                   <div class="flex flex-wrap items-center gap-3">
@@ -319,7 +345,12 @@
                         name="is_active"
                         value="true"
                         class="sr-only peer"
-                        {{ if $link.IsActive }}checked{{ end }}
+                        {{
+                        if
+                        $link.IsActive
+                        }}checked{{
+                        end
+                        }}
                         x-model="isActive"
                         hx-patch="/admin/redirections/{{ $link.ID }}/toggle-active"
                         hx-swap="none"
@@ -343,7 +374,12 @@
                         name="is_show"
                         value="true"
                         class="sr-only peer"
-                        {{ if $link.IsShow }}checked{{ end }}
+                        {{
+                        if
+                        $link.IsShow
+                        }}checked{{
+                        end
+                        }}
                         x-model="isShow"
                         hx-patch="/admin/redirections/{{ $link.ID }}/toggle-show"
                         hx-swap="none"
@@ -366,9 +402,19 @@
                         aria-label="Edit"
                         class="p-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition"
                       >
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4" aria-hidden="true">
-                          <path d="M5.433 13.917l1.262-3.155A4 4 0 017.58 9.42l6.92-6.918a2.121 2.121 0 013 3l-6.92 6.918c-.383.383-.84.685-1.343.886l-3.154 1.262a.5.5 0 01-.65-.65z" />
-                          <path d="M3.5 5.75c0-.69.56-1.25 1.25-1.25H10A.75.75 0 0010 3H4.75A2.75 2.75 0 002 5.75v9.5A2.75 2.75 0 004.75 18h9.5A2.75 2.75 0 0017 15.25V10a.75.75 0 00-1.5 0v5.25c0 .69-.56 1.25-1.25 1.25h-9.5c-.69 0-1.25-.56-1.25-1.25v-9.5z" />
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 20 20"
+                          fill="currentColor"
+                          class="w-4 h-4"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="M5.433 13.917l1.262-3.155A4 4 0 017.58 9.42l6.92-6.918a2.121 2.121 0 013 3l-6.92 6.918c-.383.383-.84.685-1.343.886l-3.154 1.262a.5.5 0 01-.65-.65z"
+                          />
+                          <path
+                            d="M3.5 5.75c0-.69.56-1.25 1.25-1.25H10A.75.75 0 0010 3H4.75A2.75 2.75 0 002 5.75v9.5A2.75 2.75 0 004.75 18h9.5A2.75 2.75 0 0017 15.25V10a.75.75 0 00-1.5 0v5.25c0 .69-.56 1.25-1.25 1.25h-9.5c-.69 0-1.25-.56-1.25-1.25v-9.5z"
+                          />
                         </svg>
                       </button>
 
@@ -379,8 +425,18 @@
                         aria-label="Delete"
                         class="p-1.5 rounded-lg bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 transition"
                       >
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4" aria-hidden="true">
-                          <path fill-rule="evenodd" d="M8.75 1A2.75 2.75 0 006 3.75v.443c-.795.077-1.584.176-2.365.298a.75.75 0 10.23 1.482l.149-.022.841 10.518A2.75 2.75 0 007.596 19h4.807a2.75 2.75 0 002.742-2.53l.841-10.52.149.023a.75.75 0 00.23-1.482A41.03 41.03 0 0014 4.193V3.75A2.75 2.75 0 0011.25 1h-2.5zM10 4c.84 0 1.673.025 2.5.075V3.75c0-.69-.56-1.25-1.25-1.25h-2.5c-.69 0-1.25.56-1.25 1.25v.325C8.327 4.025 9.16 4 10 4zM8.58 7.72a.75.75 0 00-1.5.06l.3 7.5a.75.75 0 101.5-.06l-.3-7.5zm4.34.06a.75.75 0 10-1.5-.06l-.3 7.5a.75.75 0 101.5.06l.3-7.5z" clip-rule="evenodd" />
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 20 20"
+                          fill="currentColor"
+                          class="w-4 h-4"
+                          aria-hidden="true"
+                        >
+                          <path
+                            fill-rule="evenodd"
+                            d="M8.75 1A2.75 2.75 0 006 3.75v.443c-.795.077-1.584.176-2.365.298a.75.75 0 10.23 1.482l.149-.022.841 10.518A2.75 2.75 0 007.596 19h4.807a2.75 2.75 0 002.742-2.53l.841-10.52.149.023a.75.75 0 00.23-1.482A41.03 41.03 0 0014 4.193V3.75A2.75 2.75 0 0011.25 1h-2.5zM10 4c.84 0 1.673.025 2.5.075V3.75c0-.69-.56-1.25-1.25-1.25h-2.5c-.69 0-1.25.56-1.25 1.25v.325C8.327 4.025 9.16 4 10 4zM8.58 7.72a.75.75 0 00-1.5.06l.3 7.5a.75.75 0 101.5-.06l-.3-7.5zm4.34.06a.75.75 0 10-1.5-.06l-.3 7.5a.75.75 0 101.5.06l.3-7.5z"
+                            clip-rule="evenodd"
+                          />
                         </svg>
                       </button>
                     </div>
@@ -417,7 +473,9 @@
                   </div>
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label class="block text-xs text-slate-400 mb-1">Title</label>
+                      <label class="block text-xs text-slate-400 mb-1"
+                        >Title</label
+                      >
                       <input
                         type="text"
                         name="title"
@@ -428,7 +486,9 @@
                       />
                     </div>
                     <div>
-                      <label class="block text-xs text-slate-400 mb-1">Short Slug</label>
+                      <label class="block text-xs text-slate-400 mb-1"
+                        >Short Slug</label
+                      >
                       <input
                         type="text"
                         name="shorten"
@@ -440,7 +500,9 @@
                     </div>
                   </div>
                   <div>
-                    <label class="block text-xs text-slate-400 mb-1">Destination URL</label>
+                    <label class="block text-xs text-slate-400 mb-1"
+                      >Destination URL</label
+                    >
                     <input
                       type="url"
                       name="url"
@@ -459,7 +521,17 @@
                     >
                       <option value="">No Collection</option>
                       {{ range $col := $allCollections }}
-                      <option value="{{ $col.ID }}" {{ if eq $col.ID $link.CollectionID }}selected{{ end }}>
+                      <option
+                        value="{{ $col.ID }}"
+                        {{
+                        if
+                        eq
+                        $col.ID
+                        $link.CollectionID
+                        }}selected{{
+                        end
+                        }}
+                      >
                         {{ $col.Name }}
                       </option>
                       {{ end }}
@@ -472,7 +544,12 @@
                           type="checkbox"
                           name="is_active"
                           :checked="isActive"
-                          {{ if $link.IsActive }}checked{{ end }}
+                          {{
+                          if
+                          $link.IsActive
+                          }}checked{{
+                          end
+                          }}
                           class="rounded bg-slate-800 border-slate-700 text-indigo-600"
                         />
                         <span>Active</span>
@@ -484,7 +561,12 @@
                           type="checkbox"
                           name="is_show"
                           :checked="isShow"
-                          {{ if $link.IsShow }}checked{{ end }}
+                          {{
+                          if
+                          $link.IsShow
+                          }}checked{{
+                          end
+                          }}
                           class="rounded bg-slate-800 border-slate-700 text-indigo-600"
                         />
                         <span>Show on /</span>
@@ -537,7 +619,11 @@
                   </div>
                   <p class="text-sm text-slate-300">
                     Are you sure you want to delete
-                    <span class="font-mono text-white">/{{ $link.Shorten }}</span>{{ if $link.Title }} (<span class="text-white">{{ $link.Title }}</span>){{ end }}? This action cannot be undone.
+                    <span class="font-mono text-white"
+                      >/{{ $link.Shorten }}</span
+                    >{{ if $link.Title }} (<span class="text-white"
+                      >{{ $link.Title }}</span
+                    >){{ end }}? This action cannot be undone.
                   </p>
                   <div
                     class="flex justify-end gap-2 pt-2 border-t border-slate-800"
@@ -606,7 +692,12 @@
                     name="is_show"
                     value="true"
                     class="sr-only peer"
-                    {{ if $colGroup.Collection.IsShow }}checked{{ end }}
+                    {{
+                    if
+                    $colGroup.Collection.IsShow
+                    }}checked{{
+                    end
+                    }}
                     x-model="isShow"
                     hx-patch="/admin/collections/{{ $colGroup.Collection.ID }}/toggle-show"
                     hx-swap="none"
@@ -629,9 +720,19 @@
                     aria-label="Edit"
                     class="p-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition"
                   >
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4" aria-hidden="true">
-                      <path d="M5.433 13.917l1.262-3.155A4 4 0 017.58 9.42l6.92-6.918a2.121 2.121 0 013 3l-6.92 6.918c-.383.383-.84.685-1.343.886l-3.154 1.262a.5.5 0 01-.65-.65z" />
-                      <path d="M3.5 5.75c0-.69.56-1.25 1.25-1.25H10A.75.75 0 0010 3H4.75A2.75 2.75 0 002 5.75v9.5A2.75 2.75 0 004.75 18h9.5A2.75 2.75 0 0017 15.25V10a.75.75 0 00-1.5 0v5.25c0 .69-.56 1.25-1.25 1.25h-9.5c-.69 0-1.25-.56-1.25-1.25v-9.5z" />
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                      class="w-4 h-4"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M5.433 13.917l1.262-3.155A4 4 0 017.58 9.42l6.92-6.918a2.121 2.121 0 013 3l-6.92 6.918c-.383.383-.84.685-1.343.886l-3.154 1.262a.5.5 0 01-.65-.65z"
+                      />
+                      <path
+                        d="M3.5 5.75c0-.69.56-1.25 1.25-1.25H10A.75.75 0 0010 3H4.75A2.75 2.75 0 002 5.75v9.5A2.75 2.75 0 004.75 18h9.5A2.75 2.75 0 0017 15.25V10a.75.75 0 00-1.5 0v5.25c0 .69-.56 1.25-1.25 1.25h-9.5c-.69 0-1.25-.56-1.25-1.25v-9.5z"
+                      />
                     </svg>
                   </button>
                   <button
@@ -641,8 +742,18 @@
                     aria-label="Delete"
                     class="p-1.5 rounded-lg bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 transition"
                   >
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4" aria-hidden="true">
-                      <path fill-rule="evenodd" d="M8.75 1A2.75 2.75 0 006 3.75v.443c-.795.077-1.584.176-2.365.298a.75.75 0 10.23 1.482l.149-.022.841 10.518A2.75 2.75 0 007.596 19h4.807a2.75 2.75 0 002.742-2.53l.841-10.52.149.023a.75.75 0 00.23-1.482A41.03 41.03 0 0014 4.193V3.75A2.75 2.75 0 0011.25 1h-2.5zM10 4c.84 0 1.673.025 2.5.075V3.75c0-.69-.56-1.25-1.25-1.25h-2.5c-.69 0-1.25.56-1.25 1.25v.325C8.327 4.025 9.16 4 10 4zM8.58 7.72a.75.75 0 00-1.5.06l.3 7.5a.75.75 0 101.5-.06l-.3-7.5zm4.34.06a.75.75 0 10-1.5-.06l-.3 7.5a.75.75 0 101.5.06l.3-7.5z" clip-rule="evenodd" />
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                      class="w-4 h-4"
+                      aria-hidden="true"
+                    >
+                      <path
+                        fill-rule="evenodd"
+                        d="M8.75 1A2.75 2.75 0 006 3.75v.443c-.795.077-1.584.176-2.365.298a.75.75 0 10.23 1.482l.149-.022.841 10.518A2.75 2.75 0 007.596 19h4.807a2.75 2.75 0 002.742-2.53l.841-10.52.149.023a.75.75 0 00.23-1.482A41.03 41.03 0 0014 4.193V3.75A2.75 2.75 0 0011.25 1h-2.5zM10 4c.84 0 1.673.025 2.5.075V3.75c0-.69-.56-1.25-1.25-1.25h-2.5c-.69 0-1.25.56-1.25 1.25v.325C8.327 4.025 9.16 4 10 4zM8.58 7.72a.75.75 0 00-1.5.06l.3 7.5a.75.75 0 101.5-.06l-.3-7.5zm4.34.06a.75.75 0 10-1.5-.06l-.3 7.5a.75.75 0 101.5.06l.3-7.5z"
+                        clip-rule="evenodd"
+                      />
                     </svg>
                   </button>
                 </div>
@@ -677,7 +788,9 @@
                   </button>
                 </div>
                 <div>
-                  <label class="block text-xs text-slate-400 mb-1">Collection Name</label>
+                  <label class="block text-xs text-slate-400 mb-1"
+                    >Collection Name</label
+                  >
                   <input
                     type="text"
                     name="name"
@@ -693,7 +806,12 @@
                     type="checkbox"
                     name="is_show"
                     :checked="isShow"
-                    {{ if $colGroup.Collection.IsShow }}checked{{ end }}
+                    {{
+                    if
+                    $colGroup.Collection.IsShow
+                    }}checked{{
+                    end
+                    }}
                     class="rounded bg-slate-800 border-slate-700 text-indigo-600"
                   />
                   <span>Show on /</span>
@@ -744,7 +862,9 @@
                 </div>
                 <p class="text-sm text-slate-300">
                   Are you sure you want to delete collection
-                  <span class="font-semibold text-white">{{ $colGroup.Collection.Name }}</span>
+                  <span class="font-semibold text-white"
+                    >{{ $colGroup.Collection.Name }}</span
+                  >
                   and all its links? This action cannot be undone.
                 </p>
                 <div
@@ -789,7 +909,8 @@
                       target="_blank"
                       class="font-semibold text-white hover:text-indigo-300 hover:underline block truncate"
                     >
-                      {{ if $link.Title }}{{ $link.Title }}{{ else }}/{{ $link.Shorten }}{{ end }}
+                      {{ if $link.Title }}{{ $link.Title }}{{ else }}/{{
+                      $link.Shorten }}{{ end }}
                     </a>
                     <p class="text-xs text-slate-400 truncate mt-0.5">
                       {{ $link.URL }}
@@ -807,11 +928,23 @@
                 >
                   <button
                     type="button"
+                    title="Copy short link"
                     @click="navigator.clipboard.writeText(window.location.origin + '/{{ $link.Shorten }}'); copied = true; setTimeout(() => copied = false, 1500)"
-                    class="px-2.5 py-1 rounded-lg bg-slate-800 text-indigo-400 hover:bg-slate-700 font-mono transition"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 text-indigo-400 hover:bg-slate-700 font-mono cursor-copy transition"
                   >
-                    <span x-show="!copied">/{{ $link.Shorten }} · copy</span>
-                    <span x-show="copied" x-cloak class="text-emerald-400">Copied!</span>
+                    <span x-show="!copied" class="inline-flex items-center gap-1.5">
+                      <span>/{{ $link.Shorten }}</span>
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-3.5 h-3.5 opacity-75" aria-hidden="true">
+                        <path d="M7 3.5A1.5 1.5 0 018.5 2h3.879a1.5 1.5 0 011.06.44l3.122 3.12A1.5 1.5 0 0117 6.622V12.5a1.5 1.5 0 01-1.5 1.5h-1v-3.379a3 3 0 00-.879-2.121L10.5 5.379A3 3 0 008.379 4.5H7v-1z" />
+                        <path d="M4.5 6A1.5 1.5 0 003 7.5v9A1.5 1.5 0 004.5 18h7a1.5 1.5 0 001.5-1.5v-5.879a1.5 1.5 0 00-.44-1.06L9.44 6.439A1.5 1.5 0 008.378 6H4.5z" />
+                      </svg>
+                    </span>
+                    <span x-show="copied" x-cloak class="inline-flex items-center gap-1 text-emerald-400">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-3.5 h-3.5" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd" />
+                      </svg>
+                      <span>Copied!</span>
+                    </span>
                   </button>
 
                   <div class="flex flex-wrap items-center gap-3">
@@ -824,7 +957,12 @@
                         name="is_active"
                         value="true"
                         class="sr-only peer"
-                        {{ if $link.IsActive }}checked{{ end }}
+                        {{
+                        if
+                        $link.IsActive
+                        }}checked{{
+                        end
+                        }}
                         x-model="isActive"
                         hx-patch="/admin/redirections/{{ $link.ID }}/toggle-active"
                         hx-swap="none"
@@ -848,7 +986,12 @@
                         name="is_show"
                         value="true"
                         class="sr-only peer"
-                        {{ if $link.IsShow }}checked{{ end }}
+                        {{
+                        if
+                        $link.IsShow
+                        }}checked{{
+                        end
+                        }}
                         x-model="isShow"
                         hx-patch="/admin/redirections/{{ $link.ID }}/toggle-show"
                         hx-swap="none"
@@ -871,9 +1014,19 @@
                         aria-label="Edit"
                         class="p-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition"
                       >
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4" aria-hidden="true">
-                          <path d="M5.433 13.917l1.262-3.155A4 4 0 017.58 9.42l6.92-6.918a2.121 2.121 0 013 3l-6.92 6.918c-.383.383-.84.685-1.343.886l-3.154 1.262a.5.5 0 01-.65-.65z" />
-                          <path d="M3.5 5.75c0-.69.56-1.25 1.25-1.25H10A.75.75 0 0010 3H4.75A2.75 2.75 0 002 5.75v9.5A2.75 2.75 0 004.75 18h9.5A2.75 2.75 0 0017 15.25V10a.75.75 0 00-1.5 0v5.25c0 .69-.56 1.25-1.25 1.25h-9.5c-.69 0-1.25-.56-1.25-1.25v-9.5z" />
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 20 20"
+                          fill="currentColor"
+                          class="w-4 h-4"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="M5.433 13.917l1.262-3.155A4 4 0 017.58 9.42l6.92-6.918a2.121 2.121 0 013 3l-6.92 6.918c-.383.383-.84.685-1.343.886l-3.154 1.262a.5.5 0 01-.65-.65z"
+                          />
+                          <path
+                            d="M3.5 5.75c0-.69.56-1.25 1.25-1.25H10A.75.75 0 0010 3H4.75A2.75 2.75 0 002 5.75v9.5A2.75 2.75 0 004.75 18h9.5A2.75 2.75 0 0017 15.25V10a.75.75 0 00-1.5 0v5.25c0 .69-.56 1.25-1.25 1.25h-9.5c-.69 0-1.25-.56-1.25-1.25v-9.5z"
+                          />
                         </svg>
                       </button>
 
@@ -884,8 +1037,18 @@
                         aria-label="Delete"
                         class="p-1.5 rounded-lg bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 transition"
                       >
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4" aria-hidden="true">
-                          <path fill-rule="evenodd" d="M8.75 1A2.75 2.75 0 006 3.75v.443c-.795.077-1.584.176-2.365.298a.75.75 0 10.23 1.482l.149-.022.841 10.518A2.75 2.75 0 007.596 19h4.807a2.75 2.75 0 002.742-2.53l.841-10.52.149.023a.75.75 0 00.23-1.482A41.03 41.03 0 0014 4.193V3.75A2.75 2.75 0 0011.25 1h-2.5zM10 4c.84 0 1.673.025 2.5.075V3.75c0-.69-.56-1.25-1.25-1.25h-2.5c-.69 0-1.25.56-1.25 1.25v.325C8.327 4.025 9.16 4 10 4zM8.58 7.72a.75.75 0 00-1.5.06l.3 7.5a.75.75 0 101.5-.06l-.3-7.5zm4.34.06a.75.75 0 10-1.5-.06l-.3 7.5a.75.75 0 101.5.06l.3-7.5z" clip-rule="evenodd" />
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 20 20"
+                          fill="currentColor"
+                          class="w-4 h-4"
+                          aria-hidden="true"
+                        >
+                          <path
+                            fill-rule="evenodd"
+                            d="M8.75 1A2.75 2.75 0 006 3.75v.443c-.795.077-1.584.176-2.365.298a.75.75 0 10.23 1.482l.149-.022.841 10.518A2.75 2.75 0 007.596 19h4.807a2.75 2.75 0 002.742-2.53l.841-10.52.149.023a.75.75 0 00.23-1.482A41.03 41.03 0 0014 4.193V3.75A2.75 2.75 0 0011.25 1h-2.5zM10 4c.84 0 1.673.025 2.5.075V3.75c0-.69-.56-1.25-1.25-1.25h-2.5c-.69 0-1.25.56-1.25 1.25v.325C8.327 4.025 9.16 4 10 4zM8.58 7.72a.75.75 0 00-1.5.06l.3 7.5a.75.75 0 101.5-.06l-.3-7.5zm4.34.06a.75.75 0 10-1.5-.06l-.3 7.5a.75.75 0 101.5.06l.3-7.5z"
+                            clip-rule="evenodd"
+                          />
                         </svg>
                       </button>
                     </div>
@@ -922,7 +1085,9 @@
                   </div>
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label class="block text-xs text-slate-400 mb-1">Title</label>
+                      <label class="block text-xs text-slate-400 mb-1"
+                        >Title</label
+                      >
                       <input
                         type="text"
                         name="title"
@@ -933,7 +1098,9 @@
                       />
                     </div>
                     <div>
-                      <label class="block text-xs text-slate-400 mb-1">Short Slug</label>
+                      <label class="block text-xs text-slate-400 mb-1"
+                        >Short Slug</label
+                      >
                       <input
                         type="text"
                         name="shorten"
@@ -945,7 +1112,9 @@
                     </div>
                   </div>
                   <div>
-                    <label class="block text-xs text-slate-400 mb-1">Destination URL</label>
+                    <label class="block text-xs text-slate-400 mb-1"
+                      >Destination URL</label
+                    >
                     <input
                       type="url"
                       name="url"
@@ -964,7 +1133,17 @@
                     >
                       <option value="">No Collection</option>
                       {{ range $col := $allCollections }}
-                      <option value="{{ $col.ID }}" {{ if eq $col.ID $link.CollectionID }}selected{{ end }}>
+                      <option
+                        value="{{ $col.ID }}"
+                        {{
+                        if
+                        eq
+                        $col.ID
+                        $link.CollectionID
+                        }}selected{{
+                        end
+                        }}
+                      >
                         {{ $col.Name }}
                       </option>
                       {{ end }}
@@ -977,7 +1156,12 @@
                           type="checkbox"
                           name="is_active"
                           :checked="isActive"
-                          {{ if $link.IsActive }}checked{{ end }}
+                          {{
+                          if
+                          $link.IsActive
+                          }}checked{{
+                          end
+                          }}
                           class="rounded bg-slate-800 border-slate-700 text-indigo-600"
                         />
                         <span>Active</span>
@@ -989,7 +1173,12 @@
                           type="checkbox"
                           name="is_show"
                           :checked="isShow"
-                          {{ if $link.IsShow }}checked{{ end }}
+                          {{
+                          if
+                          $link.IsShow
+                          }}checked{{
+                          end
+                          }}
                           class="rounded bg-slate-800 border-slate-700 text-indigo-600"
                         />
                         <span>Show on /</span>
@@ -1042,7 +1231,11 @@
                   </div>
                   <p class="text-sm text-slate-300">
                     Are you sure you want to delete
-                    <span class="font-mono text-white">/{{ $link.Shorten }}</span>{{ if $link.Title }} (<span class="text-white">{{ $link.Title }}</span>){{ end }}? This action cannot be undone.
+                    <span class="font-mono text-white"
+                      >/{{ $link.Shorten }}</span
+                    >{{ if $link.Title }} (<span class="text-white"
+                      >{{ $link.Title }}</span
+                    >){{ end }}? This action cannot be undone.
                   </p>
                   <div
                     class="flex justify-end gap-2 pt-2 border-t border-slate-800"

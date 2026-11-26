@@ -6,6 +6,9 @@ type CollectionGroup struct {
 }
 
 type BoardViewData struct {
+	PageTitle          string
+	ProfileName        string
+	ProfileInitial     string
 	UncategorizedLinks []RedirectionData
 	Collections        []CollectionGroup
 	AllCollections     []CollectionData

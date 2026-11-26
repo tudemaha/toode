@@ -3,6 +3,7 @@ package controller
 import (
 	"html/template"
 	"net/http"
+	"os"
 	"strings"
 
 	"github.com/tudemaha/toode/internal/gui/dto"
@@ -16,8 +17,28 @@ type guiController struct {
 	tmpl *template.Template
 }
 
+func getProfileInitial(name string) string {
+	name = strings.TrimSpace(name)
+	if name == "" {
+		return "T"
+	}
+	splittedName := strings.Split(name, " ")
+	if len(splittedName) == 1 {
+		return strings.ToUpper(string([]rune(splittedName[0])[0]))
+	} else {
+		return strings.ToUpper(string([]rune(splittedName[0])[0])) +
+			strings.ToUpper(string([]rune(splittedName[1])[0]))
+	}
+}
+
 func (gc *guiController) buildAdminBoardData(errMsg string) dto.BoardViewData {
-	data := dto.BoardViewData{ErrorMsg: errMsg}
+	profileName := os.Getenv("PROFILE_NAME")
+	data := dto.BoardViewData{
+		PageTitle:      os.Getenv("PAGE_TITLE"),
+		ProfileName:    profileName,
+		ProfileInitial: getProfileInitial(profileName),
+		ErrorMsg:       errMsg,
+	}
 
 	collectionsPtr, err := gc.cs.GetAllWithFilter(nil)
 	if err != nil && data.ErrorMsg == "" {
@@ -284,7 +305,12 @@ func (gc *guiController) deleteRedirection() http.HandlerFunc {
 }
 
 func (gc *guiController) buildPublicBoardData() dto.BoardViewData {
-	data := dto.BoardViewData{}
+	profileName := os.Getenv("PROFILE_NAME")
+	data := dto.BoardViewData{
+		PageTitle:      os.Getenv("PAGE_TITLE"),
+		ProfileName:    profileName,
+		ProfileInitial: getProfileInitial(profileName),
+	}
 	show := true
 
 	collectionsPtr, _ := gc.cs.GetAllWithFilter(&show)
