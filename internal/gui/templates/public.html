@@ -5,14 +5,38 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>to → {{ .PageTitle }}</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: {
+                50: "#fef9ec",
+                100: "#fdf0c8",
+                200: "#fbe08d",
+                300: "#f8ca52",
+                400: "#f6be30",
+                500: "#F4B41A",
+                600: "#d99011",
+                700: "#b46b11",
+                800: "#925315",
+                900: "#784415",
+                950: "#452307",
+              },
+            },
+          },
+        },
+      };
+    </script>
   </head>
   <body
-    class="min-h-screen bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-gray-100 antialiased selection:bg-indigo-500/20 selection:text-indigo-600 dark:selection:text-indigo-300"
+    class="min-h-screen bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-gray-100 antialiased selection:bg-primary-500/20 selection:text-primary-700 dark:selection:text-primary-300"
   >
     <div class="max-w-xl mx-auto px-4 py-12">
+      <!-- Profile / Header (Joko UI Avatar & Heading Block) -->
       <header class="text-center mb-10">
         <div
-          class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-indigo-600 text-white ring-4 ring-indigo-50 dark:ring-indigo-950/60 shadow-sm text-2xl font-bold mb-4"
+          class="inline-flex items-center justify-center w-16 h-16 bg-primary-500 text-gray-950 ring-4 ring-primary-100 dark:ring-primary-950/60 shadow-sm text-2xl font-bold mb-4"
         >
           {{ .ProfileInitial }}
         </div>
@@ -27,6 +51,7 @@
       </header>
 
       <main class="space-y-8">
+        <!-- Uncategorized / Top-Level Links (Joko UI Action Cards) -->
         {{ if .UncategorizedLinks }}
         <section class="space-y-3">
           {{ range $link := .UncategorizedLinks }}
@@ -34,11 +59,11 @@
             href="/{{ $link.Shorten }}"
             target="_blank"
             rel="noopener noreferrer"
-            class="group flex items-center justify-between gap-4 p-4 bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md hover:border-indigo-500 dark:bg-gray-900 dark:border-gray-800 dark:hover:border-indigo-500 transition-all duration-200"
+            class="group flex items-center justify-between gap-4 p-4 bg-primary-50 text-primary-700 hover:bg-primary-100 dark:bg-primary-500/15 dark:text-primary-400 dark:hover:bg-primary-500/25 border border-primary-100 dark:border-primary-500/20 shadow-sm hover:shadow-md hover:border-primary-500 transition-all duration-200"
           >
             <div class="flex items-center gap-3 min-w-0">
               <span
-                class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400 group-hover:bg-indigo-600 group-hover:text-white transition-colors shrink-0"
+                class="inline-flex items-center justify-center w-9 h-9 bg-primary-100 text-primary-700 dark:bg-primary-500/20 dark:text-primary-400 group-hover:bg-primary-500 group-hover:text-gray-950 transition-colors shrink-0"
               >
                 <svg
                   class="w-4 h-4"
@@ -57,14 +82,13 @@
                 </svg>
               </span>
               <span
-                class="text-sm font-semibold text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 truncate transition-colors"
+                class="text-sm font-semibold truncate transition-colors"
               >
-                {{ if $link.Title }}{{ $link.Title }}{{ else }}/{{ $link.Shorten
-                }}{{ end }}
+                {{ if $link.Title }}{{ $link.Title }}{{ else }}/{{ $link.Shorten }}{{ end }}
               </span>
             </div>
             <svg
-              class="w-4 h-4 text-gray-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 group-hover:translate-x-0.5 transition-all shrink-0"
+              class="w-4 h-4 group-hover:translate-x-0.5 transition-all shrink-0"
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
               viewBox="0 0 24 24"
@@ -101,11 +125,11 @@
               href="/{{ $link.Shorten }}"
               target="_blank"
               rel="noopener noreferrer"
-              class="group flex items-center justify-between gap-4 p-4 bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md hover:border-indigo-500 dark:bg-gray-900 dark:border-gray-800 dark:hover:border-indigo-500 transition-all duration-200"
+              class="group flex items-center justify-between gap-4 p-4 bg-primary-50 text-primary-700 hover:bg-primary-100 dark:bg-primary-500/15 dark:text-primary-400 dark:hover:bg-primary-500/25 border border-primary-100 dark:border-primary-500/20 shadow-sm hover:shadow-md hover:border-primary-500 transition-all duration-200"
             >
               <div class="flex items-center gap-3 min-w-0">
                 <span
-                  class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400 group-hover:bg-indigo-600 group-hover:text-white transition-colors shrink-0"
+                  class="inline-flex items-center justify-center w-9 h-9 bg-primary-100 text-primary-700 dark:bg-primary-500/20 dark:text-primary-400 group-hover:bg-primary-500 group-hover:text-gray-950 transition-colors shrink-0"
                 >
                   <svg
                     class="w-4 h-4"
@@ -124,14 +148,13 @@
                   </svg>
                 </span>
                 <span
-                  class="text-sm font-semibold text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 truncate transition-colors"
+                  class="text-sm font-semibold truncate transition-colors"
                 >
-                  {{ if $link.Title }}{{ $link.Title }}{{ else }}/{{
-                  $link.Shorten }}{{ end }}
+                  {{ if $link.Title }}{{ $link.Title }}{{ else }}/{{ $link.Shorten }}{{ end }}
                 </span>
               </div>
               <svg
-                class="w-4 h-4 text-gray-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 group-hover:translate-x-0.5 transition-all shrink-0"
+                class="w-4 h-4 group-hover:translate-x-0.5 transition-all shrink-0"
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
                 viewBox="0 0 24 24"
@@ -149,9 +172,12 @@
             {{ end }}
           </div>
         </section>
-        {{ end }} {{ if and (not .UncategorizedLinks) (not .Collections) }}
+        {{ end }}
+
+        <!-- Empty State (Joko UI Empty State Component) -->
+        {{ if and (not .UncategorizedLinks) (not .Collections) }}
         <div
-          class="bg-white dark:bg-gray-900 border border-dashed border-gray-300 dark:border-gray-800 rounded-xl p-10 text-center shadow-sm"
+          class="bg-white dark:bg-gray-900 border border-dashed border-gray-300 dark:border-gray-800 p-10 text-center shadow-sm"
         >
           <p class="text-sm font-medium text-gray-600 dark:text-gray-400">
             No links available yet.
