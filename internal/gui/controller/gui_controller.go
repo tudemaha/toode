@@ -283,7 +283,54 @@ func (gc *guiController) deleteRedirection() http.HandlerFunc {
 	}
 }
 
+func (gc *guiController) buildPublicBoardData() dto.BoardViewData {
+	data := dto.BoardViewData{}
+	show := true
+
+	collectionsPtr, _ := gc.cs.GetAllWithFilter(&show)
+	linksPtr, _ := gc.rs.GetAll(nil, &show)
+
+	linksByCollection := make(map[string][]dto.RedirectionData)
+	if linksPtr != nil {
+		for _, link := range *linksPtr {
+			if !link.IsActive {
+				continue
+			}
+
+			if link.CollectionID == "" {
+				data.UncategorizedLinks = append(data.UncategorizedLinks, link)
+			} else {
+				linksByCollection[link.CollectionID] = append(linksByCollection[link.CollectionID], link)
+			}
+		}
+	}
+
+	if collectionsPtr != nil {
+		for _, col := range *collectionsPtr {
+			links := linksByCollection[col.ID]
+			if len(links) == 0 {
+				continue
+			}
+			data.Collections = append(data.Collections, dto.CollectionGroup{
+				Collection: col,
+				Links:      links,
+			})
+		}
+	}
+
+	return data
+}
+
+func (gc *guiController) publicPageHandler() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		data := gc.buildPublicBoardData()
+		_ = gc.tmpl.ExecuteTemplate(w, "public.html", data)
+	}
+}
+
 func (gc *guiController) InitializeController() {
+	http.Handle("GET /{$}", gc.publicPageHandler())
 	http.Handle("GET /admin", gc.adminPageHandler())
 	http.Handle("POST /admin/collections", gc.createCollectionHandler())
 	http.Handle("PUT /admin/collections/{id}", gc.updateCollectionHandler())
