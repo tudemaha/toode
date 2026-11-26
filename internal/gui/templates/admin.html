@@ -17,30 +17,45 @@
     </style>
   </head>
   <body
-    class="min-h-screen bg-slate-950 text-slate-100 antialiased selection:bg-indigo-500/30 selection:text-indigo-200"
+    class="min-h-screen bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-gray-100 antialiased selection:bg-indigo-500/20 selection:text-indigo-600 dark:selection:text-indigo-300"
   >
-    <div class="max-w-xl mx-auto px-4 py-10">
-      <!-- Profile / Header (Mocks public / header with Admin controls) -->
-      <header class="text-center mb-6">
+    <div class="max-w-xl mx-auto px-4 py-12">
+      <header class="text-center mb-8">
         <div
-          class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-lg shadow-indigo-500/20 text-2xl font-bold text-white mb-3"
+          class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-indigo-600 text-white ring-4 ring-indigo-50 dark:ring-indigo-950/60 shadow-sm text-2xl font-bold mb-4"
         >
           {{ .ProfileInitial }}
         </div>
-        <h1 class="text-2xl font-bold tracking-tight text-white">
+        <h1
+          class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white"
+        >
           to → {{ .PageTitle }}
         </h1>
-        <p class="text-sm text-slate-400 mt-1">
-          {{ .ProfileName }}'s Personal Link Organizer
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+          {{ .ProfileName }} Personal Link Organizer
         </p>
-        <div class="mt-3 flex items-center justify-center gap-2">
+        <div class="mt-4 flex items-center justify-center">
           <a
             href="/"
             target="_blank"
-            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-xs font-medium text-slate-300 hover:text-white hover:border-slate-700 transition"
+            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50 hover:text-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:bg-gray-900 dark:text-gray-300 dark:border-gray-700 dark:hover:bg-gray-800 dark:hover:text-white transition-colors"
           >
             <span>Preview</span>
-            <span aria-hidden="true">↗</span>
+            <svg
+              class="w-3.5 h-3.5"
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke-width="2"
+              stroke="currentColor"
+              aria-hidden="true"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"
+              />
+            </svg>
           </a>
         </div>
       </header>
@@ -51,148 +66,208 @@
         x-data="{ showNewLink: false, showNewCollection: false, selectedCollection: '' }"
         class="space-y-6"
       >
-        <!-- Error Alert Banner -->
         {{ if .ErrorMsg }}
         <div
           x-data="{ show: true }"
           x-show="show"
-          class="flex items-start justify-between gap-3 rounded-xl bg-rose-500/10 border border-rose-500/30 px-4 py-3 text-sm text-rose-300"
+          role="alert"
+          class="flex items-center justify-between gap-3 p-4 text-sm text-red-800 border border-red-200 rounded-xl bg-red-50 dark:bg-gray-900 dark:text-red-400 dark:border-red-800/60"
         >
           <span>{{ .ErrorMsg }}</span>
           <button
             type="button"
             @click="show = false"
-            class="text-rose-400 hover:text-rose-200 font-bold leading-none"
+            class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-red-500 hover:bg-red-100 dark:hover:bg-gray-800 transition-colors"
           >
-            &times;
+            <svg
+              class="w-3 h-3"
+              aria-hidden="true"
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 14 14"
+            >
+              <path
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"
+              />
+            </svg>
           </button>
         </div>
         {{ end }}
 
-        <!-- Top Action Bar -->
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center justify-between gap-3">
           <button
             type="button"
             @click="selectedCollection = ''; showNewLink = true; showNewCollection = false"
-            class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium transition shadow-sm shadow-indigo-600/20"
+            class="flex-1 inline-flex items-center justify-center px-5 py-2.5 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-300 dark:bg-indigo-600 dark:hover:bg-indigo-500 dark:focus:ring-indigo-800 shadow-sm transition-colors"
           >
             + New Link
           </button>
           <button
             type="button"
             @click="showNewCollection = true; showNewLink = false"
-            class="flex-1 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-200 text-sm font-medium transition"
+            class="flex-1 inline-flex items-center justify-center px-5 py-2.5 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 hover:text-indigo-700 focus:outline-none focus:ring-4 focus:ring-gray-100 dark:bg-gray-900 dark:text-gray-300 dark:border-gray-700 dark:hover:text-white dark:hover:bg-gray-800 dark:focus:ring-gray-800 shadow-sm transition-colors"
           >
             + New Collection
           </button>
         </div>
 
-        <!-- New Link Modal -->
         <div
           x-show="showNewLink"
           x-cloak
           x-transition.opacity.duration.200ms
           @click.self="showNewLink = false"
           @keydown.escape.window="showNewLink = false"
-          class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4"
+          class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
         >
           <form
             hx-post="/admin/redirections"
             hx-target="#board-content"
             hx-swap="outerHTML"
-            class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4 shadow-2xl"
+            class="relative w-full max-w-md bg-white rounded-xl shadow-xl dark:bg-gray-900 border border-gray-200 dark:border-gray-800 overflow-hidden"
           >
-            <div class="flex items-center justify-between">
-              <h2 class="text-base font-semibold text-white">
+            <!-- Modal Header -->
+            <div
+              class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-800"
+            >
+              <h2 class="text-base font-semibold text-gray-900 dark:text-white">
                 Create New Link
               </h2>
               <button
                 type="button"
                 @click="showNewLink = false"
-                class="text-slate-400 hover:text-slate-200 text-lg leading-none"
+                class="text-gray-400 hover:bg-gray-100 hover:text-gray-900 rounded-lg text-sm w-8 h-8 inline-flex justify-center items-center dark:hover:bg-gray-800 dark:hover:text-white transition-colors"
               >
-                &times;
+                <svg
+                  class="w-3 h-3"
+                  aria-hidden="true"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 14 14"
+                >
+                  <path
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"
+                  />
+                </svg>
               </button>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs text-slate-400 mb-1">Title</label>
-                <input
-                  type="text"
-                  name="title"
-                  placeholder="My GitHub"
-                  required
-                  class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
-                />
+            <!-- Modal Body -->
+            <div class="p-5 space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label
+                    class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300"
+                    >Title</label
+                  >
+                  <input
+                    type="text"
+                    name="title"
+                    placeholder="My GitHub"
+                    required
+                    class="w-full px-3 py-2 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-800 dark:border-gray-700 dark:text-white dark:placeholder-gray-500"
+                  />
+                </div>
+                <div>
+                  <label
+                    class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300"
+                    >Short Slug</label
+                  >
+                  <input
+                    type="text"
+                    name="shorten"
+                    placeholder="gh"
+                    required
+                    class="w-full px-3 py-2 text-sm font-mono text-gray-900 bg-white border border-gray-300 rounded-lg placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-800 dark:border-gray-700 dark:text-white dark:placeholder-gray-500"
+                  />
+                </div>
               </div>
               <div>
-                <label class="block text-xs text-slate-400 mb-1"
-                  >Short Slug</label
+                <label
+                  class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300"
+                  >Destination URL</label
                 >
                 <input
-                  type="text"
-                  name="shorten"
-                  placeholder="gh"
+                  type="url"
+                  name="url"
+                  placeholder="https://github.com/username"
                   required
-                  class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white font-mono placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+                  class="w-full px-3 py-2 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-800 dark:border-gray-700 dark:text-white dark:placeholder-gray-500"
                 />
               </div>
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1"
-                >Destination URL</label
+              <div
+                class="flex flex-wrap items-center justify-between gap-3 pt-1"
               >
-              <input
-                type="url"
-                name="url"
-                placeholder="https://github.com/username"
-                required
-                class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
-              />
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <select
-                name="collection_id"
-                x-model="selectedCollection"
-                class="rounded-lg bg-slate-800 border border-slate-700 px-3 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500"
-              >
-                <option value="">No Collection</option>
-                {{ range $allCollections }}
-                <option value="{{ .ID }}">{{ .Name }}</option>
-                {{ end }}
-              </select>
-              <div class="flex items-center gap-4 text-xs text-slate-300">
-                <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    name="is_active"
-                    checked
-                    class="rounded bg-slate-800 border-slate-700 text-indigo-600 focus:ring-indigo-500"
-                  />
-                  <span>Active</span>
-                </label>
-                <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    name="is_show"
-                    checked
-                    class="rounded bg-slate-800 border-slate-700 text-indigo-600 focus:ring-indigo-500"
-                  />
-                  <span>Show on /</span>
-                </label>
+                <select
+                  name="collection_id"
+                  x-model="selectedCollection"
+                  class="px-3 py-2 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-800 dark:border-gray-700 dark:text-white"
+                >
+                  <option value="">No Collection</option>
+                  {{ range $allCollections }}
+                  <option value="{{ .ID }}">{{ .Name }}</option>
+                  {{ end }}
+                </select>
+                <div
+                  class="flex items-center gap-4 text-xs font-medium text-gray-700 dark:text-gray-300"
+                >
+                  <label
+                    class="relative inline-flex items-center cursor-pointer select-none"
+                  >
+                    <input
+                      type="checkbox"
+                      name="is_active"
+                      checked
+                      class="sr-only peer"
+                    />
+                    <div
+                      class="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-emerald-300 dark:peer-focus:ring-emerald-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-gray-600 peer-checked:bg-emerald-500"
+                    ></div>
+                    <span
+                      class="ms-1.5 text-gray-500 peer-checked:text-emerald-600 dark:peer-checked:text-emerald-400 transition-colors duration-200"
+                      >Active</span
+                    >
+                  </label>
+                  <label
+                    class="relative inline-flex items-center cursor-pointer select-none"
+                  >
+                    <input
+                      type="checkbox"
+                      name="is_show"
+                      checked
+                      class="sr-only peer"
+                    />
+                    <div
+                      class="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-indigo-300 dark:peer-focus:ring-indigo-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-gray-600 peer-checked:bg-indigo-600"
+                    ></div>
+                    <span
+                      class="ms-1.5 text-gray-500 peer-checked:text-indigo-600 dark:peer-checked:text-indigo-400 transition-colors duration-200"
+                      >Show</span
+                    >
+                  </label>
+                </div>
               </div>
             </div>
-            <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+            <!-- Modal Footer -->
+            <div
+              class="flex items-center justify-end gap-2 p-4 border-t border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50"
+            >
               <button
                 type="button"
                 @click="showNewLink = false"
-                class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300"
+                class="px-4 py-2 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700 dark:hover:bg-gray-700 transition-colors"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-medium text-white"
+                class="px-4 py-2 text-xs font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500 transition-colors"
               >
                 Create Link
               </button>
@@ -200,67 +275,96 @@
           </form>
         </div>
 
-        <!-- New Collection Modal -->
         <div
           x-show="showNewCollection"
           x-cloak
           x-transition.opacity.duration.200ms
           @click.self="showNewCollection = false"
           @keydown.escape.window="showNewCollection = false"
-          class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4"
+          class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
         >
           <form
             hx-post="/admin/collections"
             hx-target="#board-content"
             hx-swap="outerHTML"
-            class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4 shadow-2xl"
+            class="relative w-full max-w-md bg-white rounded-xl shadow-xl dark:bg-gray-900 border border-gray-200 dark:border-gray-800 overflow-hidden"
           >
-            <div class="flex items-center justify-between">
-              <h2 class="text-base font-semibold text-white">
+            <!-- Modal Header -->
+            <div
+              class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-800"
+            >
+              <h2 class="text-base font-semibold text-gray-900 dark:text-white">
                 Create New Collection
               </h2>
               <button
                 type="button"
                 @click="showNewCollection = false"
-                class="text-slate-400 hover:text-slate-200 text-lg leading-none"
+                class="text-gray-400 hover:bg-gray-100 hover:text-gray-900 rounded-lg text-sm w-8 h-8 inline-flex justify-center items-center dark:hover:bg-gray-800 dark:hover:text-white transition-colors"
               >
-                &times;
+                <svg
+                  class="w-3 h-3"
+                  aria-hidden="true"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 14 14"
+                >
+                  <path
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"
+                  />
+                </svg>
               </button>
             </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1"
-                >Collection Name</label
+            <!-- Modal Body -->
+            <div class="p-5 space-y-4">
+              <div>
+                <label
+                  class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300"
+                  >Collection Name</label
+                >
+                <input
+                  type="text"
+                  name="name"
+                  placeholder="Socials, Projects, Resources..."
+                  required
+                  class="w-full px-3 py-2 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-800 dark:border-gray-700 dark:text-white dark:placeholder-gray-500"
+                />
+              </div>
+              <label
+                class="relative inline-flex items-center text-xs font-medium cursor-pointer select-none"
               >
-              <input
-                type="text"
-                name="name"
-                placeholder="Socials, Projects, Resources..."
-                required
-                class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
-              />
+                <input
+                  type="checkbox"
+                  name="is_show"
+                  checked
+                  class="sr-only peer"
+                />
+                <div
+                  class="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-indigo-300 dark:peer-focus:ring-indigo-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-gray-600 peer-checked:bg-indigo-600"
+                ></div>
+                <span
+                  class="ms-1.5 text-gray-500 peer-checked:text-indigo-600 dark:peer-checked:text-indigo-400 transition-colors duration-200"
+                  >Show</span
+                >
+              </label>
             </div>
-            <label
-              class="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer"
+            <!-- Modal Footer -->
+            <div
+              class="flex items-center justify-end gap-2 p-4 border-t border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50"
             >
-              <input
-                type="checkbox"
-                name="is_show"
-                checked
-                class="rounded bg-slate-800 border-slate-700 text-indigo-600 focus:ring-indigo-500"
-              />
-              <span>Show on /</span>
-            </label>
-            <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
               <button
                 type="button"
                 @click="showNewCollection = false"
-                class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300"
+                class="px-4 py-2 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700 dark:hover:bg-gray-700 transition-colors"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-medium text-white"
+                class="px-4 py-2 text-xs font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500 transition-colors"
               >
                 Create Collection
               </button>
@@ -273,13 +377,15 @@
         <section class="space-y-3">
           <div class="flex items-center justify-between px-1">
             <h2
-              class="text-xs font-semibold uppercase tracking-wider text-slate-400"
+              class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400"
             >
               Uncategorized
             </h2>
-            <span class="text-xs text-slate-500"
-              >{{ len .UncategorizedLinks }}</span
+            <span
+              class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-200/70 text-gray-700 dark:bg-gray-800 dark:text-gray-400"
             >
+              {{ len .UncategorizedLinks }}
+            </span>
           </div>
           <div class="space-y-3">
             {{ range $link := .UncategorizedLinks }}
@@ -287,58 +393,86 @@
               x-data="{ editing: false, deleting: false, copied: false, isActive: {{ $link.IsActive }}, isShow: {{ $link.IsShow }} }"
             >
               <div
-                :class="(isActive && isShow) ? 'bg-slate-900 border-slate-800 hover:border-slate-700' : 'bg-slate-900/40 border-dashed border-slate-800 opacity-75'"
-                class="rounded-2xl border p-4 transition flex flex-col gap-3"
+                :class="(isActive && isShow) ? 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-800' : 'bg-gray-50/80 border-dashed border-gray-300 dark:bg-gray-900/40 dark:border-gray-800 opacity-75'"
+                class="rounded-xl border p-4 shadow-sm transition-all flex flex-col gap-3"
               >
                 <div class="flex items-start justify-between gap-3">
                   <div class="min-w-0">
                     <a
                       href="/{{ $link.Shorten }}"
                       target="_blank"
-                      class="font-semibold text-white hover:text-indigo-300 hover:underline block truncate"
+                      class="text-sm font-semibold text-gray-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 hover:underline block truncate"
                     >
                       {{ if $link.Title }}{{ $link.Title }}{{ else }}/{{
                       $link.Shorten }}{{ end }}
                     </a>
-                    <p class="text-xs text-slate-400 truncate mt-0.5">
+                    <p
+                      class="text-xs text-gray-500 dark:text-gray-400 truncate mt-0.5"
+                    >
                       {{ $link.URL }}
                     </p>
                   </div>
                   <span
-                    class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 shrink-0"
+                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300 shrink-0"
                   >
                     {{ $link.AccessCount }} clicks
                   </span>
                 </div>
 
                 <div
-                  class="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-slate-800/80 text-xs"
+                  class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-gray-100 dark:border-gray-800/80 text-xs"
                 >
                   <button
                     type="button"
                     title="Copy short link"
                     @click="navigator.clipboard.writeText(window.location.origin + '/{{ $link.Shorten }}'); copied = true; setTimeout(() => copied = false, 1500)"
-                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 text-indigo-400 hover:bg-slate-700 font-mono cursor-copy transition"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 dark:bg-gray-800 dark:text-indigo-400 dark:hover:bg-gray-700 font-mono cursor-copy transition-colors"
                   >
-                    <span x-show="!copied" class="inline-flex items-center gap-1.5">
+                    <span
+                      x-show="!copied"
+                      class="inline-flex items-center gap-1.5"
+                    >
                       <span>/{{ $link.Shorten }}</span>
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-3.5 h-3.5 opacity-75" aria-hidden="true">
-                        <path d="M7 3.5A1.5 1.5 0 018.5 2h3.879a1.5 1.5 0 011.06.44l3.122 3.12A1.5 1.5 0 0117 6.622V12.5a1.5 1.5 0 01-1.5 1.5h-1v-3.379a3 3 0 00-.879-2.121L10.5 5.379A3 3 0 008.379 4.5H7v-1z" />
-                        <path d="M4.5 6A1.5 1.5 0 003 7.5v9A1.5 1.5 0 004.5 18h7a1.5 1.5 0 001.5-1.5v-5.879a1.5 1.5 0 00-.44-1.06L9.44 6.439A1.5 1.5 0 008.378 6H4.5z" />
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 20 20"
+                        fill="currentColor"
+                        class="w-3.5 h-3.5 opacity-75"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M7 3.5A1.5 1.5 0 018.5 2h3.879a1.5 1.5 0 011.06.44l3.122 3.12A1.5 1.5 0 0117 6.622V12.5a1.5 1.5 0 01-1.5 1.5h-1v-3.379a3 3 0 00-.879-2.121L10.5 5.379A3 3 0 008.379 4.5H7v-1z"
+                        />
+                        <path
+                          d="M4.5 6A1.5 1.5 0 003 7.5v9A1.5 1.5 0 004.5 18h7a1.5 1.5 0 001.5-1.5v-5.879a1.5 1.5 0 00-.44-1.06L9.44 6.439A1.5 1.5 0 008.378 6H4.5z"
+                        />
                       </svg>
                     </span>
-                    <span x-show="copied" x-cloak class="inline-flex items-center gap-1 text-emerald-400">
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-3.5 h-3.5" aria-hidden="true">
-                        <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd" />
+                    <span
+                      x-show="copied"
+                      x-cloak
+                      class="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 20 20"
+                        fill="currentColor"
+                        class="w-3.5 h-3.5"
+                        aria-hidden="true"
+                      >
+                        <path
+                          fill-rule="evenodd"
+                          d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z"
+                          clip-rule="evenodd"
+                        />
                       </svg>
                       <span>Copied!</span>
                     </span>
                   </button>
 
                   <div class="flex flex-wrap items-center gap-3">
-                    <!-- Active Toggle Switch -->
                     <label
-                      class="inline-flex items-center gap-1.5 cursor-pointer select-none"
+                      class="relative inline-flex items-center cursor-pointer select-none"
                     >
                       <input
                         type="checkbox"
@@ -356,18 +490,17 @@
                         hx-swap="none"
                       />
                       <div
-                        class="relative w-9 h-5 bg-slate-700 rounded-full peer peer-checked:bg-emerald-500 transition-colors duration-200 after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-white after:rounded-full after:h-3.5 after:w-3.5 after:transition-transform after:duration-200 peer-checked:after:translate-x-4"
+                        class="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-emerald-300 dark:peer-focus:ring-emerald-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-gray-600 peer-checked:bg-emerald-500"
                       ></div>
                       <span
-                        :class="isActive ? 'text-emerald-300' : 'text-slate-500'"
-                        class="transition-colors duration-200"
+                        :class="isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-500 dark:text-gray-500'"
+                        class="ms-1.5 font-medium transition-colors duration-200"
                         >Active</span
                       >
                     </label>
 
-                    <!-- Shown Toggle Switch -->
                     <label
-                      class="inline-flex items-center gap-1.5 cursor-pointer select-none"
+                      class="relative inline-flex items-center cursor-pointer select-none"
                     >
                       <input
                         type="checkbox"
@@ -385,11 +518,11 @@
                         hx-swap="none"
                       />
                       <div
-                        class="relative w-9 h-5 bg-slate-700 rounded-full peer peer-checked:bg-blue-500 transition-colors duration-200 after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-white after:rounded-full after:h-3.5 after:w-3.5 after:transition-transform after:duration-200 peer-checked:after:translate-x-4"
+                        class="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-indigo-300 dark:peer-focus:ring-indigo-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-gray-600 peer-checked:bg-indigo-600"
                       ></div>
                       <span
-                        :class="isShow ? 'text-blue-300' : 'text-slate-500'"
-                        class="transition-colors duration-200"
+                        :class="isShow ? 'text-indigo-600 dark:text-indigo-400' : 'text-gray-500 dark:text-gray-500'"
+                        class="ms-1.5 font-medium transition-colors duration-200"
                         >Shown</span
                       >
                     </label>
@@ -400,7 +533,7 @@
                         @click="editing = true"
                         title="Edit"
                         aria-label="Edit"
-                        class="p-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition"
+                        class="p-1.5 rounded-lg text-gray-500 bg-gray-100 hover:bg-gray-200 hover:text-gray-900 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white transition-colors"
                       >
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
@@ -423,7 +556,7 @@
                         @click="deleting = true"
                         title="Delete"
                         aria-label="Delete"
-                        class="p-1.5 rounded-lg bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 transition"
+                        class="p-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20 transition-colors"
                       >
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
@@ -444,148 +577,174 @@
                 </div>
               </div>
 
-              <!-- Edit Link Modal -->
               <div
                 x-show="editing"
                 x-cloak
                 x-transition.opacity.duration.200ms
                 @click.self="editing = false"
                 @keydown.escape.window="editing = false"
-                class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4"
+                class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
               >
                 <form
                   hx-put="/admin/redirections/{{ $link.ID }}"
                   hx-target="#board-content"
                   hx-swap="outerHTML"
-                  class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4 shadow-2xl"
+                  class="relative w-full max-w-md bg-white rounded-xl shadow-xl dark:bg-gray-900 border border-gray-200 dark:border-gray-800 overflow-hidden"
                 >
-                  <div class="flex items-center justify-between">
-                    <h3 class="text-base font-semibold text-white">
+                  <div
+                    class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-800"
+                  >
+                    <h3
+                      class="text-base font-semibold text-gray-900 dark:text-white"
+                    >
                       Edit Link
                     </h3>
                     <button
                       type="button"
                       @click="editing = false"
-                      class="text-slate-400 hover:text-slate-200 text-lg leading-none"
+                      class="text-gray-400 hover:bg-gray-100 hover:text-gray-900 rounded-lg text-sm w-8 h-8 inline-flex justify-center items-center dark:hover:bg-gray-800 dark:hover:text-white transition-colors"
                     >
-                      &times;
+                      <svg
+                        class="w-3 h-3"
+                        aria-hidden="true"
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 14 14"
+                      >
+                        <path
+                          stroke="currentColor"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"
+                        />
+                      </svg>
                     </button>
                   </div>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div class="p-5 space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label
+                          class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300"
+                          >Title</label
+                        >
+                        <input
+                          type="text"
+                          name="title"
+                          value="{{ $link.Title }}"
+                          placeholder="Title"
+                          required
+                          class="w-full px-3 py-2 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-800 dark:border-gray-700 dark:text-white"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300"
+                          >Short Slug</label
+                        >
+                        <input
+                          type="text"
+                          name="shorten"
+                          value="{{ $link.Shorten }}"
+                          placeholder="Short slug"
+                          required
+                          class="w-full px-3 py-2 text-sm font-mono text-gray-900 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-800 dark:border-gray-700 dark:text-white"
+                        />
+                      </div>
+                    </div>
                     <div>
-                      <label class="block text-xs text-slate-400 mb-1"
-                        >Title</label
+                      <label
+                        class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300"
+                        >Destination URL</label
                       >
                       <input
-                        type="text"
-                        name="title"
-                        value="{{ $link.Title }}"
-                        placeholder="Title"
+                        type="url"
+                        name="url"
+                        value="{{ $link.URL }}"
+                        placeholder="https://..."
                         required
-                        class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"
+                        class="w-full px-3 py-2 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-800 dark:border-gray-700 dark:text-white"
                       />
                     </div>
-                    <div>
-                      <label class="block text-xs text-slate-400 mb-1"
-                        >Short Slug</label
-                      >
-                      <input
-                        type="text"
-                        name="shorten"
-                        value="{{ $link.Shorten }}"
-                        placeholder="Short slug"
-                        required
-                        class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-indigo-500"
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <label class="block text-xs text-slate-400 mb-1"
-                      >Destination URL</label
+                    <div
+                      class="flex flex-wrap items-center justify-between gap-3 pt-1"
                     >
-                    <input
-                      type="url"
-                      name="url"
-                      value="{{ $link.URL }}"
-                      placeholder="https://..."
-                      required
-                      class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"
-                    />
-                  </div>
-                  <div
-                    class="flex flex-wrap items-center justify-between gap-3 pt-1"
-                  >
-                    <select
-                      name="collection_id"
-                      class="rounded-lg bg-slate-800 border border-slate-700 px-3 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500"
-                    >
-                      <option value="">No Collection</option>
-                      {{ range $col := $allCollections }}
-                      <option
-                        value="{{ $col.ID }}"
-                        {{
-                        if
-                        eq
-                        $col.ID
-                        $link.CollectionID
-                        }}selected{{
-                        end
-                        }}
+                      <select
+                        name="collection_id"
+                        class="px-3 py-2 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-800 dark:border-gray-700 dark:text-white"
                       >
-                        {{ $col.Name }}
-                      </option>
-                      {{ end }}
-                    </select>
-                    <div class="flex items-center gap-4 text-xs text-slate-300">
-                      <label
-                        class="inline-flex items-center gap-1.5 cursor-pointer"
-                      >
-                        <input
-                          type="checkbox"
-                          name="is_active"
-                          :checked="isActive"
+                        <option value="">No Collection</option>
+                        {{ range $col := $allCollections }}
+                        <option
+                          value="{{ $col.ID }}"
                           {{
                           if
-                          $link.IsActive
-                          }}checked{{
+                          eq
+                          $col.ID
+                          $link.CollectionID
+                          }}selected{{
                           end
                           }}
-                          class="rounded bg-slate-800 border-slate-700 text-indigo-600"
-                        />
-                        <span>Active</span>
-                      </label>
-                      <label
-                        class="inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          {{ $col.Name }}
+                        </option>
+                        {{ end }}
+                      </select>
+                      <div
+                        class="flex items-center gap-4 text-xs font-medium text-gray-700 dark:text-gray-300"
                       >
-                        <input
-                          type="checkbox"
-                          name="is_show"
-                          :checked="isShow"
-                          {{
-                          if
-                          $link.IsShow
-                          }}checked{{
-                          end
-                          }}
-                          class="rounded bg-slate-800 border-slate-700 text-indigo-600"
-                        />
-                        <span>Show on /</span>
-                      </label>
+                        <label
+                          class="relative inline-flex items-center cursor-pointer select-none"
+                        >
+                          <input
+                            type="checkbox"
+                            name="is_active"
+                            :checked="isActive"
+                            {{ if $link.IsActive }}checked{{ end }}
+                            class="sr-only peer"
+                          />
+                          <div
+                            class="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-emerald-300 dark:peer-focus:ring-emerald-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-gray-600 peer-checked:bg-emerald-500"
+                          ></div>
+                          <span
+                            class="ms-1.5 text-gray-500 peer-checked:text-emerald-600 dark:peer-checked:text-emerald-400 transition-colors duration-200"
+                            >Active</span
+                          >
+                        </label>
+                        <label
+                          class="relative inline-flex items-center cursor-pointer select-none"
+                        >
+                          <input
+                            type="checkbox"
+                            name="is_show"
+                            :checked="isShow"
+                            {{ if $link.IsShow }}checked{{ end }}
+                            class="sr-only peer"
+                          />
+                          <div
+                            class="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-indigo-300 dark:peer-focus:ring-indigo-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-gray-600 peer-checked:bg-indigo-600"
+                          ></div>
+                          <span
+                            class="ms-1.5 text-gray-500 peer-checked:text-indigo-600 dark:peer-checked:text-indigo-400 transition-colors duration-200"
+                            >Show</span
+                          >
+                        </label>
+                      </div>
                     </div>
                   </div>
                   <div
-                    class="flex justify-end gap-2 pt-2 border-t border-slate-800"
+                    class="flex items-center justify-end gap-2 p-4 border-t border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50"
                   >
                     <button
                       type="button"
                       @click="editing = false"
-                      class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300"
+                      class="px-4 py-2 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700 dark:hover:bg-gray-700 transition-colors"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
-                      class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-medium text-white"
+                      class="px-4 py-2 text-xs font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500 transition-colors"
                     >
                       Save Changes
                     </button>
@@ -593,45 +752,66 @@
                 </form>
               </div>
 
-              <!-- Delete Link Modal -->
               <div
                 x-show="deleting"
                 x-cloak
                 x-transition.opacity.duration.200ms
                 @click.self="deleting = false"
                 @keydown.escape.window="deleting = false"
-                class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4"
+                class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
               >
                 <div
-                  class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4 shadow-2xl"
+                  class="relative w-full max-w-md bg-white rounded-xl shadow-xl dark:bg-gray-900 border border-gray-200 dark:border-gray-800 overflow-hidden"
                 >
-                  <div class="flex items-center justify-between">
-                    <h3 class="text-base font-semibold text-white">
+                  <div
+                    class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-800"
+                  >
+                    <h3
+                      class="text-base font-semibold text-gray-900 dark:text-white"
+                    >
                       Delete Link
                     </h3>
                     <button
                       type="button"
                       @click="deleting = false"
-                      class="text-slate-400 hover:text-slate-200 text-lg leading-none"
+                      class="text-gray-400 hover:bg-gray-100 hover:text-gray-900 rounded-lg text-sm w-8 h-8 inline-flex justify-center items-center dark:hover:bg-gray-800 dark:hover:text-white transition-colors"
                     >
-                      &times;
+                      <svg
+                        class="w-3 h-3"
+                        aria-hidden="true"
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 14 14"
+                      >
+                        <path
+                          stroke="currentColor"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"
+                        />
+                      </svg>
                     </button>
                   </div>
-                  <p class="text-sm text-slate-300">
-                    Are you sure you want to delete
-                    <span class="font-mono text-white"
-                      >/{{ $link.Shorten }}</span
-                    >{{ if $link.Title }} (<span class="text-white"
-                      >{{ $link.Title }}</span
-                    >){{ end }}? This action cannot be undone.
-                  </p>
+                  <div class="p-5">
+                    <p class="text-sm text-gray-600 dark:text-gray-300">
+                      Are you sure you want to delete
+                      <span
+                        class="font-mono font-semibold text-gray-900 dark:text-white"
+                        >/{{ $link.Shorten }}</span
+                      >{{ if $link.Title }} (<span
+                        class="font-medium text-gray-900 dark:text-white"
+                        >{{ $link.Title }}</span
+                      >){{ end }}? This action cannot be undone.
+                    </p>
+                  </div>
                   <div
-                    class="flex justify-end gap-2 pt-2 border-t border-slate-800"
+                    class="flex items-center justify-end gap-2 p-4 border-t border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50"
                   >
                     <button
                       type="button"
                       @click="deleting = false"
-                      class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300"
+                      class="px-4 py-2 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700 dark:hover:bg-gray-700 transition-colors"
                     >
                       Cancel
                     </button>
@@ -640,7 +820,7 @@
                       hx-delete="/admin/redirections/{{ $link.ID }}"
                       hx-target="#board-content"
                       hx-swap="outerHTML"
-                      class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-medium text-white"
+                      class="px-4 py-2 text-xs font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 focus:outline-none focus:ring-4 focus:ring-red-300 dark:focus:ring-red-900 transition-colors"
                     >
                       Delete Link
                     </button>
@@ -661,31 +841,32 @@
             x-data="{ editingCol: false, deletingCol: false, isShow: {{ $colGroup.Collection.IsShow }} }"
           >
             <div
-              :class="isShow ? 'bg-slate-900/70 border-slate-800' : 'bg-slate-900/30 border-dashed border-slate-800 opacity-80'"
-              class="rounded-xl px-3 py-2.5 border transition flex flex-wrap items-center justify-between gap-2"
+              :class="isShow ? 'bg-white border-gray-200 dark:bg-gray-900/80 dark:border-gray-800' : 'bg-gray-50/80 border-dashed border-gray-300 dark:bg-gray-900/30 dark:border-gray-800 opacity-80'"
+              class="rounded-xl px-4 py-3 border shadow-sm transition-all flex flex-wrap items-center justify-between gap-2"
             >
               <div class="flex items-center gap-2 min-w-0">
-                <h2 class="text-sm font-semibold text-white truncate">
+                <h2
+                  class="text-sm font-semibold text-gray-900 dark:text-white truncate"
+                >
                   {{ $colGroup.Collection.Name }}
                 </h2>
                 <span
-                  class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-400"
+                  class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400"
                 >
                   {{ len $colGroup.Links }}
                 </span>
               </div>
-              <div class="flex flex-wrap items-center gap-2.5 text-xs">
+              <div class="flex flex-wrap items-center gap-3 text-xs">
                 <button
                   type="button"
                   @click="selectedCollection = '{{ $colGroup.Collection.ID }}'; showNewLink = true; showNewCollection = false"
-                  class="px-2 py-1 rounded-lg bg-indigo-500/15 text-indigo-300 hover:bg-indigo-500/25 transition"
+                  class="px-2.5 py-1 rounded-lg font-medium bg-indigo-50 text-indigo-600 hover:bg-indigo-100 dark:bg-indigo-500/15 dark:text-indigo-300 dark:hover:bg-indigo-500/25 transition-colors"
                 >
                   + Add Link
                 </button>
 
-                <!-- Collection Shown Toggle Switch -->
                 <label
-                  class="inline-flex items-center gap-1.5 cursor-pointer select-none"
+                  class="relative inline-flex items-center cursor-pointer select-none"
                 >
                   <input
                     type="checkbox"
@@ -703,11 +884,11 @@
                     hx-swap="none"
                   />
                   <div
-                    class="relative w-9 h-5 bg-slate-700 rounded-full peer peer-checked:bg-blue-500 transition-colors duration-200 after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-white after:rounded-full after:h-3.5 after:w-3.5 after:transition-transform after:duration-200 peer-checked:after:translate-x-4"
+                    class="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-indigo-300 dark:peer-focus:ring-indigo-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-gray-600 peer-checked:bg-indigo-600"
                   ></div>
                   <span
-                    :class="isShow ? 'text-blue-300' : 'text-slate-500'"
-                    class="transition-colors duration-200"
+                    :class="isShow ? 'text-indigo-600 dark:text-indigo-400' : 'text-gray-500 dark:text-gray-500'"
+                    class="ms-1.5 font-medium transition-colors duration-200"
                     >Shown</span
                   >
                 </label>
@@ -718,7 +899,7 @@
                     @click="editingCol = true"
                     title="Edit"
                     aria-label="Edit"
-                    class="p-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition"
+                    class="p-1.5 rounded-lg text-gray-500 bg-gray-100 hover:bg-gray-200 hover:text-gray-900 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white transition-colors"
                   >
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
@@ -740,7 +921,7 @@
                     @click="deletingCol = true"
                     title="Delete"
                     aria-label="Delete"
-                    class="p-1.5 rounded-lg bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 transition"
+                    class="p-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20 transition-colors"
                   >
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
@@ -760,75 +941,96 @@
               </div>
             </div>
 
-            <!-- Edit Collection Modal -->
             <div
               x-show="editingCol"
               x-cloak
               x-transition.opacity.duration.200ms
               @click.self="editingCol = false"
               @keydown.escape.window="editingCol = false"
-              class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4"
+              class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
             >
               <form
                 hx-put="/admin/collections/{{ $colGroup.Collection.ID }}"
                 hx-target="#board-content"
                 hx-swap="outerHTML"
-                class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4 shadow-2xl"
+                class="relative w-full max-w-md bg-white rounded-xl shadow-xl dark:bg-gray-900 border border-gray-200 dark:border-gray-800 overflow-hidden"
               >
-                <div class="flex items-center justify-between">
-                  <h3 class="text-base font-semibold text-white">
+                <div
+                  class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-800"
+                >
+                  <h3
+                    class="text-base font-semibold text-gray-900 dark:text-white"
+                  >
                     Edit Collection
                   </h3>
                   <button
                     type="button"
                     @click="editingCol = false"
-                    class="text-slate-400 hover:text-slate-200 text-lg leading-none"
+                    class="text-gray-400 hover:bg-gray-100 hover:text-gray-900 rounded-lg text-sm w-8 h-8 inline-flex justify-center items-center dark:hover:bg-gray-800 dark:hover:text-white transition-colors"
                   >
-                    &times;
+                    <svg
+                      class="w-3 h-3"
+                      aria-hidden="true"
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 14 14"
+                    >
+                      <path
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"
+                      />
+                    </svg>
                   </button>
                 </div>
-                <div>
-                  <label class="block text-xs text-slate-400 mb-1"
-                    >Collection Name</label
+                <div class="p-5 space-y-4">
+                  <div>
+                    <label
+                      class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300"
+                      >Collection Name</label
+                    >
+                    <input
+                      type="text"
+                      name="name"
+                      value="{{ $colGroup.Collection.Name }}"
+                      required
+                      class="w-full px-3 py-2 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-800 dark:border-gray-700 dark:text-white"
+                    />
+                  </div>
+                  <label
+                    class="relative inline-flex items-center text-xs font-medium cursor-pointer select-none"
                   >
-                  <input
-                    type="text"
-                    name="name"
-                    value="{{ $colGroup.Collection.Name }}"
-                    required
-                    class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"
-                  />
+                    <input
+                      type="checkbox"
+                      name="is_show"
+                      :checked="isShow"
+                      {{ if $colGroup.Collection.IsShow }}checked{{ end }}
+                      class="sr-only peer"
+                    />
+                    <div
+                      class="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-indigo-300 dark:peer-focus:ring-indigo-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-gray-600 peer-checked:bg-indigo-600"
+                    ></div>
+                    <span
+                      class="ms-1.5 text-gray-500 peer-checked:text-indigo-600 dark:peer-checked:text-indigo-400 transition-colors duration-200"
+                      >Show</span
+                    >
+                  </label>
                 </div>
-                <label
-                  class="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer"
-                >
-                  <input
-                    type="checkbox"
-                    name="is_show"
-                    :checked="isShow"
-                    {{
-                    if
-                    $colGroup.Collection.IsShow
-                    }}checked{{
-                    end
-                    }}
-                    class="rounded bg-slate-800 border-slate-700 text-indigo-600"
-                  />
-                  <span>Show on /</span>
-                </label>
                 <div
-                  class="flex justify-end gap-2 pt-2 border-t border-slate-800"
+                  class="flex items-center justify-end gap-2 p-4 border-t border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50"
                 >
                   <button
                     type="button"
                     @click="editingCol = false"
-                    class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300"
+                    class="px-4 py-2 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700 dark:hover:bg-gray-700 transition-colors"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-medium text-white"
+                    class="px-4 py-2 text-xs font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500 transition-colors"
                   >
                     Save Changes
                   </button>
@@ -836,44 +1038,63 @@
               </form>
             </div>
 
-            <!-- Delete Collection Modal -->
             <div
               x-show="deletingCol"
               x-cloak
               x-transition.opacity.duration.200ms
               @click.self="deletingCol = false"
               @keydown.escape.window="deletingCol = false"
-              class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4"
+              class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
             >
               <div
-                class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4 shadow-2xl"
+                class="relative w-full max-w-md bg-white rounded-xl shadow-xl dark:bg-gray-900 border border-gray-200 dark:border-gray-800 overflow-hidden"
               >
-                <div class="flex items-center justify-between">
-                  <h3 class="text-base font-semibold text-white">
+                <div
+                  class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-800"
+                >
+                  <h3
+                    class="text-base font-semibold text-gray-900 dark:text-white"
+                  >
                     Delete Collection
                   </h3>
                   <button
                     type="button"
                     @click="deletingCol = false"
-                    class="text-slate-400 hover:text-slate-200 text-lg leading-none"
+                    class="text-gray-400 hover:bg-gray-100 hover:text-gray-900 rounded-lg text-sm w-8 h-8 inline-flex justify-center items-center dark:hover:bg-gray-800 dark:hover:text-white transition-colors"
                   >
-                    &times;
+                    <svg
+                      class="w-3 h-3"
+                      aria-hidden="true"
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 14 14"
+                    >
+                      <path
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"
+                      />
+                    </svg>
                   </button>
                 </div>
-                <p class="text-sm text-slate-300">
-                  Are you sure you want to delete collection
-                  <span class="font-semibold text-white"
-                    >{{ $colGroup.Collection.Name }}</span
-                  >
-                  and all its links? This action cannot be undone.
-                </p>
+                <div class="p-5">
+                  <p class="text-sm text-gray-600 dark:text-gray-300">
+                    Are you sure you want to delete collection
+                    <span class="font-semibold text-gray-900 dark:text-white"
+                      >{{ $colGroup.Collection.Name }}</span
+                    >
+                    and all its links? This action cannot be undone.
+                  </p>
+                </div>
                 <div
-                  class="flex justify-end gap-2 pt-2 border-t border-slate-800"
+                  class="flex items-center justify-end gap-2 p-4 border-t border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50"
                 >
                   <button
                     type="button"
                     @click="deletingCol = false"
-                    class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300"
+                    class="px-4 py-2 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700 dark:hover:bg-gray-700 transition-colors"
                   >
                     Cancel
                   </button>
@@ -882,7 +1103,7 @@
                     hx-delete="/admin/collections/{{ $colGroup.Collection.ID }}"
                     hx-target="#board-content"
                     hx-swap="outerHTML"
-                    class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-medium text-white"
+                    class="px-4 py-2 text-xs font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 focus:outline-none focus:ring-4 focus:ring-red-300 dark:focus:ring-red-900 transition-colors"
                   >
                     Delete Collection
                   </button>
@@ -899,58 +1120,86 @@
               x-data="{ editing: false, deleting: false, copied: false, isActive: {{ $link.IsActive }}, isShow: {{ $link.IsShow }} }"
             >
               <div
-                :class="(isActive && isShow) ? 'bg-slate-900 border-slate-800 hover:border-slate-700' : 'bg-slate-900/40 border-dashed border-slate-800 opacity-75'"
-                class="rounded-2xl border p-4 transition flex flex-col gap-3"
+                :class="(isActive && isShow) ? 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-800' : 'bg-gray-50/80 border-dashed border-gray-300 dark:bg-gray-900/40 dark:border-gray-800 opacity-75'"
+                class="rounded-xl border p-4 shadow-sm transition-all flex flex-col gap-3"
               >
                 <div class="flex items-start justify-between gap-3">
                   <div class="min-w-0">
                     <a
                       href="/{{ $link.Shorten }}"
                       target="_blank"
-                      class="font-semibold text-white hover:text-indigo-300 hover:underline block truncate"
+                      class="text-sm font-semibold text-gray-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 hover:underline block truncate"
                     >
                       {{ if $link.Title }}{{ $link.Title }}{{ else }}/{{
                       $link.Shorten }}{{ end }}
                     </a>
-                    <p class="text-xs text-slate-400 truncate mt-0.5">
+                    <p
+                      class="text-xs text-gray-500 dark:text-gray-400 truncate mt-0.5"
+                    >
                       {{ $link.URL }}
                     </p>
                   </div>
                   <span
-                    class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 shrink-0"
+                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300 shrink-0"
                   >
                     {{ $link.AccessCount }} clicks
                   </span>
                 </div>
 
                 <div
-                  class="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-slate-800/80 text-xs"
+                  class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-gray-100 dark:border-gray-800/80 text-xs"
                 >
                   <button
                     type="button"
                     title="Copy short link"
                     @click="navigator.clipboard.writeText(window.location.origin + '/{{ $link.Shorten }}'); copied = true; setTimeout(() => copied = false, 1500)"
-                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 text-indigo-400 hover:bg-slate-700 font-mono cursor-copy transition"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 dark:bg-gray-800 dark:text-indigo-400 dark:hover:bg-gray-700 font-mono cursor-copy transition-colors"
                   >
-                    <span x-show="!copied" class="inline-flex items-center gap-1.5">
+                    <span
+                      x-show="!copied"
+                      class="inline-flex items-center gap-1.5"
+                    >
                       <span>/{{ $link.Shorten }}</span>
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-3.5 h-3.5 opacity-75" aria-hidden="true">
-                        <path d="M7 3.5A1.5 1.5 0 018.5 2h3.879a1.5 1.5 0 011.06.44l3.122 3.12A1.5 1.5 0 0117 6.622V12.5a1.5 1.5 0 01-1.5 1.5h-1v-3.379a3 3 0 00-.879-2.121L10.5 5.379A3 3 0 008.379 4.5H7v-1z" />
-                        <path d="M4.5 6A1.5 1.5 0 003 7.5v9A1.5 1.5 0 004.5 18h7a1.5 1.5 0 001.5-1.5v-5.879a1.5 1.5 0 00-.44-1.06L9.44 6.439A1.5 1.5 0 008.378 6H4.5z" />
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 20 20"
+                        fill="currentColor"
+                        class="w-3.5 h-3.5 opacity-75"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M7 3.5A1.5 1.5 0 018.5 2h3.879a1.5 1.5 0 011.06.44l3.122 3.12A1.5 1.5 0 0117 6.622V12.5a1.5 1.5 0 01-1.5 1.5h-1v-3.379a3 3 0 00-.879-2.121L10.5 5.379A3 3 0 008.379 4.5H7v-1z"
+                        />
+                        <path
+                          d="M4.5 6A1.5 1.5 0 003 7.5v9A1.5 1.5 0 004.5 18h7a1.5 1.5 0 001.5-1.5v-5.879a1.5 1.5 0 00-.44-1.06L9.44 6.439A1.5 1.5 0 008.378 6H4.5z"
+                        />
                       </svg>
                     </span>
-                    <span x-show="copied" x-cloak class="inline-flex items-center gap-1 text-emerald-400">
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-3.5 h-3.5" aria-hidden="true">
-                        <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd" />
+                    <span
+                      x-show="copied"
+                      x-cloak
+                      class="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 20 20"
+                        fill="currentColor"
+                        class="w-3.5 h-3.5"
+                        aria-hidden="true"
+                      >
+                        <path
+                          fill-rule="evenodd"
+                          d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z"
+                          clip-rule="evenodd"
+                        />
                       </svg>
                       <span>Copied!</span>
                     </span>
                   </button>
 
                   <div class="flex flex-wrap items-center gap-3">
-                    <!-- Active Toggle Switch -->
                     <label
-                      class="inline-flex items-center gap-1.5 cursor-pointer select-none"
+                      class="relative inline-flex items-center cursor-pointer select-none"
                     >
                       <input
                         type="checkbox"
@@ -968,18 +1217,17 @@
                         hx-swap="none"
                       />
                       <div
-                        class="relative w-9 h-5 bg-slate-700 rounded-full peer peer-checked:bg-emerald-500 transition-colors duration-200 after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-white after:rounded-full after:h-3.5 after:w-3.5 after:transition-transform after:duration-200 peer-checked:after:translate-x-4"
+                        class="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-emerald-300 dark:peer-focus:ring-emerald-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-gray-600 peer-checked:bg-emerald-500"
                       ></div>
                       <span
-                        :class="isActive ? 'text-emerald-300' : 'text-slate-500'"
-                        class="transition-colors duration-200"
+                        :class="isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-500 dark:text-gray-500'"
+                        class="ms-1.5 font-medium transition-colors duration-200"
                         >Active</span
                       >
                     </label>
 
-                    <!-- Shown Toggle Switch -->
                     <label
-                      class="inline-flex items-center gap-1.5 cursor-pointer select-none"
+                      class="relative inline-flex items-center cursor-pointer select-none"
                     >
                       <input
                         type="checkbox"
@@ -997,11 +1245,11 @@
                         hx-swap="none"
                       />
                       <div
-                        class="relative w-9 h-5 bg-slate-700 rounded-full peer peer-checked:bg-blue-500 transition-colors duration-200 after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-white after:rounded-full after:h-3.5 after:w-3.5 after:transition-transform after:duration-200 peer-checked:after:translate-x-4"
+                        class="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-indigo-300 dark:peer-focus:ring-indigo-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-gray-600 peer-checked:bg-indigo-600"
                       ></div>
                       <span
-                        :class="isShow ? 'text-blue-300' : 'text-slate-500'"
-                        class="transition-colors duration-200"
+                        :class="isShow ? 'text-indigo-600 dark:text-indigo-400' : 'text-gray-500 dark:text-gray-500'"
+                        class="ms-1.5 font-medium transition-colors duration-200"
                         >Shown</span
                       >
                     </label>
@@ -1012,7 +1260,7 @@
                         @click="editing = true"
                         title="Edit"
                         aria-label="Edit"
-                        class="p-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition"
+                        class="p-1.5 rounded-lg text-gray-500 bg-gray-100 hover:bg-gray-200 hover:text-gray-900 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white transition-colors"
                       >
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
@@ -1035,7 +1283,7 @@
                         @click="deleting = true"
                         title="Delete"
                         aria-label="Delete"
-                        class="p-1.5 rounded-lg bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 transition"
+                        class="p-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20 transition-colors"
                       >
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
@@ -1056,148 +1304,174 @@
                 </div>
               </div>
 
-              <!-- Edit Link Modal -->
               <div
                 x-show="editing"
                 x-cloak
                 x-transition.opacity.duration.200ms
                 @click.self="editing = false"
                 @keydown.escape.window="editing = false"
-                class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4"
+                class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
               >
                 <form
                   hx-put="/admin/redirections/{{ $link.ID }}"
                   hx-target="#board-content"
                   hx-swap="outerHTML"
-                  class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4 shadow-2xl"
+                  class="relative w-full max-w-md bg-white rounded-xl shadow-xl dark:bg-gray-900 border border-gray-200 dark:border-gray-800 overflow-hidden"
                 >
-                  <div class="flex items-center justify-between">
-                    <h3 class="text-base font-semibold text-white">
+                  <div
+                    class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-800"
+                  >
+                    <h3
+                      class="text-base font-semibold text-gray-900 dark:text-white"
+                    >
                       Edit Link
                     </h3>
                     <button
                       type="button"
                       @click="editing = false"
-                      class="text-slate-400 hover:text-slate-200 text-lg leading-none"
+                      class="text-gray-400 hover:bg-gray-100 hover:text-gray-900 rounded-lg text-sm w-8 h-8 inline-flex justify-center items-center dark:hover:bg-gray-800 dark:hover:text-white transition-colors"
                     >
-                      &times;
+                      <svg
+                        class="w-3 h-3"
+                        aria-hidden="true"
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 14 14"
+                      >
+                        <path
+                          stroke="currentColor"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"
+                        />
+                      </svg>
                     </button>
                   </div>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div class="p-5 space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label
+                          class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300"
+                          >Title</label
+                        >
+                        <input
+                          type="text"
+                          name="title"
+                          value="{{ $link.Title }}"
+                          placeholder="Title"
+                          required
+                          class="w-full px-3 py-2 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-800 dark:border-gray-700 dark:text-white"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300"
+                          >Short Slug</label
+                        >
+                        <input
+                          type="text"
+                          name="shorten"
+                          value="{{ $link.Shorten }}"
+                          placeholder="Short slug"
+                          required
+                          class="w-full px-3 py-2 text-sm font-mono text-gray-900 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-800 dark:border-gray-700 dark:text-white"
+                        />
+                      </div>
+                    </div>
                     <div>
-                      <label class="block text-xs text-slate-400 mb-1"
-                        >Title</label
+                      <label
+                        class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300"
+                        >Destination URL</label
                       >
                       <input
-                        type="text"
-                        name="title"
-                        value="{{ $link.Title }}"
-                        placeholder="Title"
+                        type="url"
+                        name="url"
+                        value="{{ $link.URL }}"
+                        placeholder="https://..."
                         required
-                        class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"
+                        class="w-full px-3 py-2 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-800 dark:border-gray-700 dark:text-white"
                       />
                     </div>
-                    <div>
-                      <label class="block text-xs text-slate-400 mb-1"
-                        >Short Slug</label
-                      >
-                      <input
-                        type="text"
-                        name="shorten"
-                        value="{{ $link.Shorten }}"
-                        placeholder="Short slug"
-                        required
-                        class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-indigo-500"
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <label class="block text-xs text-slate-400 mb-1"
-                      >Destination URL</label
+                    <div
+                      class="flex flex-wrap items-center justify-between gap-3 pt-1"
                     >
-                    <input
-                      type="url"
-                      name="url"
-                      value="{{ $link.URL }}"
-                      placeholder="https://..."
-                      required
-                      class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"
-                    />
-                  </div>
-                  <div
-                    class="flex flex-wrap items-center justify-between gap-3 pt-1"
-                  >
-                    <select
-                      name="collection_id"
-                      class="rounded-lg bg-slate-800 border border-slate-700 px-3 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500"
-                    >
-                      <option value="">No Collection</option>
-                      {{ range $col := $allCollections }}
-                      <option
-                        value="{{ $col.ID }}"
-                        {{
-                        if
-                        eq
-                        $col.ID
-                        $link.CollectionID
-                        }}selected{{
-                        end
-                        }}
+                      <select
+                        name="collection_id"
+                        class="px-3 py-2 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-800 dark:border-gray-700 dark:text-white"
                       >
-                        {{ $col.Name }}
-                      </option>
-                      {{ end }}
-                    </select>
-                    <div class="flex items-center gap-4 text-xs text-slate-300">
-                      <label
-                        class="inline-flex items-center gap-1.5 cursor-pointer"
-                      >
-                        <input
-                          type="checkbox"
-                          name="is_active"
-                          :checked="isActive"
+                        <option value="">No Collection</option>
+                        {{ range $col := $allCollections }}
+                        <option
+                          value="{{ $col.ID }}"
                           {{
                           if
-                          $link.IsActive
-                          }}checked{{
+                          eq
+                          $col.ID
+                          $link.CollectionID
+                          }}selected{{
                           end
                           }}
-                          class="rounded bg-slate-800 border-slate-700 text-indigo-600"
-                        />
-                        <span>Active</span>
-                      </label>
-                      <label
-                        class="inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          {{ $col.Name }}
+                        </option>
+                        {{ end }}
+                      </select>
+                      <div
+                        class="flex items-center gap-4 text-xs font-medium text-gray-700 dark:text-gray-300"
                       >
-                        <input
-                          type="checkbox"
-                          name="is_show"
-                          :checked="isShow"
-                          {{
-                          if
-                          $link.IsShow
-                          }}checked{{
-                          end
-                          }}
-                          class="rounded bg-slate-800 border-slate-700 text-indigo-600"
-                        />
-                        <span>Show on /</span>
-                      </label>
+                        <label
+                          class="relative inline-flex items-center cursor-pointer select-none"
+                        >
+                          <input
+                            type="checkbox"
+                            name="is_active"
+                            :checked="isActive"
+                            {{ if $link.IsActive }}checked{{ end }}
+                            class="sr-only peer"
+                          />
+                          <div
+                            class="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-emerald-300 dark:peer-focus:ring-emerald-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-gray-600 peer-checked:bg-emerald-500"
+                          ></div>
+                          <span
+                            class="ms-1.5 text-gray-500 peer-checked:text-emerald-600 dark:peer-checked:text-emerald-400 transition-colors duration-200"
+                            >Active</span
+                          >
+                        </label>
+                        <label
+                          class="relative inline-flex items-center cursor-pointer select-none"
+                        >
+                          <input
+                            type="checkbox"
+                            name="is_show"
+                            :checked="isShow"
+                            {{ if $link.IsShow }}checked{{ end }}
+                            class="sr-only peer"
+                          />
+                          <div
+                            class="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-indigo-300 dark:peer-focus:ring-indigo-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-gray-600 peer-checked:bg-indigo-600"
+                          ></div>
+                          <span
+                            class="ms-1.5 text-gray-500 peer-checked:text-indigo-600 dark:peer-checked:text-indigo-400 transition-colors duration-200"
+                            >Show</span
+                          >
+                        </label>
+                      </div>
                     </div>
                   </div>
                   <div
-                    class="flex justify-end gap-2 pt-2 border-t border-slate-800"
+                    class="flex items-center justify-end gap-2 p-4 border-t border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50"
                   >
                     <button
                       type="button"
                       @click="editing = false"
-                      class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300"
+                      class="px-4 py-2 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700 dark:hover:bg-gray-700 transition-colors"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
-                      class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-medium text-white"
+                      class="px-4 py-2 text-xs font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-500 transition-colors"
                     >
                       Save Changes
                     </button>
@@ -1205,45 +1479,66 @@
                 </form>
               </div>
 
-              <!-- Delete Link Modal -->
               <div
                 x-show="deleting"
                 x-cloak
                 x-transition.opacity.duration.200ms
                 @click.self="deleting = false"
                 @keydown.escape.window="deleting = false"
-                class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4"
+                class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
               >
                 <div
-                  class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4 shadow-2xl"
+                  class="relative w-full max-w-md bg-white rounded-xl shadow-xl dark:bg-gray-900 border border-gray-200 dark:border-gray-800 overflow-hidden"
                 >
-                  <div class="flex items-center justify-between">
-                    <h3 class="text-base font-semibold text-white">
+                  <div
+                    class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-800"
+                  >
+                    <h3
+                      class="text-base font-semibold text-gray-900 dark:text-white"
+                    >
                       Delete Link
                     </h3>
                     <button
                       type="button"
                       @click="deleting = false"
-                      class="text-slate-400 hover:text-slate-200 text-lg leading-none"
+                      class="text-gray-400 hover:bg-gray-100 hover:text-gray-900 rounded-lg text-sm w-8 h-8 inline-flex justify-center items-center dark:hover:bg-gray-800 dark:hover:text-white transition-colors"
                     >
-                      &times;
+                      <svg
+                        class="w-3 h-3"
+                        aria-hidden="true"
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 14 14"
+                      >
+                        <path
+                          stroke="currentColor"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"
+                        />
+                      </svg>
                     </button>
                   </div>
-                  <p class="text-sm text-slate-300">
-                    Are you sure you want to delete
-                    <span class="font-mono text-white"
-                      >/{{ $link.Shorten }}</span
-                    >{{ if $link.Title }} (<span class="text-white"
-                      >{{ $link.Title }}</span
-                    >){{ end }}? This action cannot be undone.
-                  </p>
+                  <div class="p-5">
+                    <p class="text-sm text-gray-600 dark:text-gray-300">
+                      Are you sure you want to delete
+                      <span
+                        class="font-mono font-semibold text-gray-900 dark:text-white"
+                        >/{{ $link.Shorten }}</span
+                      >{{ if $link.Title }} (<span
+                        class="font-medium text-gray-900 dark:text-white"
+                        >{{ $link.Title }}</span
+                      >){{ end }}? This action cannot be undone.
+                    </p>
+                  </div>
                   <div
-                    class="flex justify-end gap-2 pt-2 border-t border-slate-800"
+                    class="flex items-center justify-end gap-2 p-4 border-t border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50"
                   >
                     <button
                       type="button"
                       @click="deleting = false"
-                      class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300"
+                      class="px-4 py-2 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700 dark:hover:bg-gray-700 transition-colors"
                     >
                       Cancel
                     </button>
@@ -1252,7 +1547,7 @@
                       hx-delete="/admin/redirections/{{ $link.ID }}"
                       hx-target="#board-content"
                       hx-swap="outerHTML"
-                      class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-medium text-white"
+                      class="px-4 py-2 text-xs font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 focus:outline-none focus:ring-4 focus:ring-red-300 dark:focus:ring-red-900 transition-colors"
                     >
                       Delete Link
                     </button>
@@ -1263,20 +1558,19 @@
             {{ end }}
           </div>
           {{ else }}
-          <p class="text-xs text-slate-500 italic px-2">
+          <p class="text-xs text-gray-500 dark:text-gray-500 italic px-2">
             No links in this collection yet.
           </p>
           {{ end }}
         </section>
-        {{ end }}
-
-        <!-- Empty State -->
-        {{ if and (not .UncategorizedLinks) (not .Collections) }}
+        {{ end }} {{ if and (not .UncategorizedLinks) (not .Collections) }}
         <div
-          class="rounded-2xl border border-dashed border-slate-800 p-8 text-center"
+          class="bg-white dark:bg-gray-900 border border-dashed border-gray-300 dark:border-gray-800 rounded-xl p-10 text-center shadow-sm"
         >
-          <p class="text-sm text-slate-400">No links or collections yet.</p>
-          <p class="text-xs text-slate-500 mt-1">
+          <p class="text-sm font-medium text-gray-600 dark:text-gray-400">
+            No links or collections yet.
+          </p>
+          <p class="text-xs text-gray-500 dark:text-gray-500 mt-1">
             Click "+ New Link" or "+ New Collection" above to get started.
           </p>
         </div>
