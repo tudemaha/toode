@@ -5,7 +5,9 @@ import (
 	"net/http"
 	"os"
 	"strings"
+	"time"
 
+	"github.com/tudemaha/toode/internal/auth"
 	"github.com/tudemaha/toode/internal/gui/dto"
 	"github.com/tudemaha/toode/internal/gui/service"
 	"github.com/tudemaha/toode/internal/gui/templates"
@@ -15,6 +17,7 @@ type guiController struct {
 	cs   service.CollectionService
 	rs   service.RedirectionService
 	tmpl *template.Template
+	auth *auth.Manager
 }
 
 func getProfileInitial(name string) string {
@@ -83,6 +86,67 @@ func (gc *guiController) buildAdminBoardData(errMsg string) dto.BoardViewData {
 	}
 
 	return data
+}
+
+func (gc *guiController) renderLogin(w http.ResponseWriter, errMsg string) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	profileName := os.Getenv("PROFILE_NAME")
+	_ = gc.tmpl.ExecuteTemplate(w, "login.html", dto.LoginViewData{
+		PageTitle:      os.Getenv("PAGE_TITLE"),
+		ProfileName:    profileName,
+		ProfileInitial: getProfileInitial(profileName),
+		ErrorMsg:       errMsg,
+	})
+}
+
+func (gc *guiController) requireAuth(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if gc.auth.IsAuthenticated(r) {
+			next(w, r)
+			return
+		}
+
+		if r.Header.Get("HX-Request") == "true" {
+			w.Header().Set("HX-Redirect", "/admin/login")
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+
+		http.Redirect(w, r, "/admin/login", http.StatusSeeOther)
+	}
+}
+
+func (gc *guiController) loginPageHandler() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if gc.auth.IsAuthenticated(r) {
+			http.Redirect(w, r, "/admin", http.StatusSeeOther)
+			return
+		}
+		gc.renderLogin(w, "")
+	}
+}
+
+func (gc *guiController) loginHandler() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		_ = r.ParseForm()
+
+		if !gc.auth.CheckPassword(r.FormValue("username"), r.FormValue("password")) {
+			time.Sleep(350 * time.Millisecond)
+			gc.renderLogin(w, "Incorrect credentials")
+			return
+		}
+
+		secure := r.TLS != nil || r.Header.Get("X-Forwarded-Proto") == "https"
+		http.SetCookie(w, gc.auth.Cookie(gc.auth.Issue(), secure))
+		http.Redirect(w, r, "/admin", http.StatusSeeOther)
+	}
+}
+
+func (gc *guiController) logoutHandler() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		http.SetCookie(w, gc.auth.ClearCookie())
+		http.Redirect(w, r, "/admin/login", http.StatusSeeOther)
+	}
 }
 
 func (gc *guiController) renderBoard(w http.ResponseWriter, errMsg string) {
@@ -357,23 +421,33 @@ func (gc *guiController) publicPageHandler() http.HandlerFunc {
 
 func (gc *guiController) InitializeController() {
 	http.Handle("GET /{$}", gc.publicPageHandler())
-	http.Handle("GET /admin", gc.adminPageHandler())
-	http.Handle("POST /admin/collections", gc.createCollectionHandler())
-	http.Handle("PUT /admin/collections/{id}", gc.updateCollectionHandler())
-	http.Handle("PATCH /admin/collections/{id}/toggle-show", gc.toggleCollectionShowHandler())
-	http.Handle("DELETE /admin/collections/{id}", gc.deleteCollection())
 
-	http.Handle("POST /admin/redirections", gc.createRedirectionHandler())
-	http.Handle("PUT /admin/redirections/{id}", gc.updateRedirectionHandler())
-	http.Handle("PATCH /admin/redirections/{id}/toggle-show", gc.toggleRedirectionShowHandler())
-	http.Handle("PATCH /admin/redirections/{id}/toggle-active", gc.toggleRedirectionActiveHandler())
-	http.Handle("DELETE /admin/redirections/{id}", gc.deleteRedirection())
+	http.Handle("GET /admin/login", gc.loginPageHandler())
+	http.Handle("POST /admin/login", gc.loginHandler())
+	http.Handle("POST /admin/logout", gc.logoutHandler())
+
+	admin := func(pattern string, h http.HandlerFunc) {
+		http.Handle(pattern, gc.requireAuth(h))
+	}
+
+	admin("GET /admin", gc.adminPageHandler())
+	admin("POST /admin/collections", gc.createCollectionHandler())
+	admin("PUT /admin/collections/{id}", gc.updateCollectionHandler())
+	admin("PATCH /admin/collections/{id}/toggle-show", gc.toggleCollectionShowHandler())
+	admin("DELETE /admin/collections/{id}", gc.deleteCollection())
+
+	admin("POST /admin/redirections", gc.createRedirectionHandler())
+	admin("PUT /admin/redirections/{id}", gc.updateRedirectionHandler())
+	admin("PATCH /admin/redirections/{id}/toggle-show", gc.toggleRedirectionShowHandler())
+	admin("PATCH /admin/redirections/{id}/toggle-active", gc.toggleRedirectionActiveHandler())
+	admin("DELETE /admin/redirections/{id}", gc.deleteRedirection())
 }
 
 func NewGUIController(
 	cs service.CollectionService,
 	rs service.RedirectionService,
+	authMgr *auth.Manager,
 ) *guiController {
 	tmpl := template.Must(template.ParseFS(templates.FS, "*.html"))
-	return &guiController{cs: cs, rs: rs, tmpl: tmpl}
+	return &guiController{cs: cs, rs: rs, auth: authMgr, tmpl: tmpl}
 }

@@ -16,3 +16,10 @@ type BoardViewData struct {
 	TotalClicks        uint
 	ErrorMsg           string
 }
+
+type LoginViewData struct {
+	PageTitle      string
+	ProfileName    string
+	ProfileInitial string
+	ErrorMsg       string
+}
