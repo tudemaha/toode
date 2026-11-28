@@ -29,10 +29,34 @@
       };
     </script>
     <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
     <script
       defer
       src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"
     ></script>
+    <script>
+      function initSortables(root) {
+        (root || document).querySelectorAll(".js-sortable").forEach(function (el) {
+          if (el._sortable) return;
+          el._sortable = Sortable.create(el, {
+            animation: 150,
+            handle: el.dataset.handle,
+            ghostClass: "opacity-50",
+            onEnd: function (evt) {
+              if (evt.oldIndex !== evt.newIndex) {
+                htmx.trigger(el, "reorder");
+              }
+            },
+          });
+        });
+      }
+      document.addEventListener("DOMContentLoaded", function () {
+        initSortables(document);
+      });
+      document.addEventListener("htmx:load", function (evt) {
+        initSortables(evt.detail.elt);
+      });
+    </script>
     <style>
       [x-cloak] {
         display: none !important;
@@ -363,28 +387,48 @@
               {{ len .UncategorizedLinks }}
             </span>
           </div>
-          <div class="space-y-3">
+          <div
+            class="space-y-3 js-sortable"
+            data-handle=".js-link-drag-handle"
+            hx-patch="/admin/redirections/reorder"
+            hx-trigger="reorder"
+            hx-include="this"
+            hx-swap="none"
+          >
             {{ range $link := .UncategorizedLinks }}
             <div
               x-data="{ editing: false, deleting: false, copied: false, isActive: {{ $link.IsActive }}, isShow: {{ $link.IsShow }} }"
             >
+              <input type="hidden" name="link_id" value="{{ $link.ID }}" />
 
               <div
                 :class="(isActive && isShow) ? 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-800' : 'bg-gray-50/80 border-dashed border-gray-300 dark:bg-gray-900/40 dark:border-gray-800 opacity-75'"
                 class="border p-4 shadow-sm transition-all flex flex-col gap-3"
               >
                 <div class="flex items-start justify-between gap-3">
-                  <div class="min-w-0">
-                    <a
-                      href="/{{ $link.Shorten }}"
-                      target="_blank"
-                      class="text-sm font-semibold text-gray-900 dark:text-white hover:text-primary-600 dark:hover:text-primary-400 hover:underline block truncate"
+                  <div class="flex items-start gap-2.5 min-w-0">
+                    <button
+                      type="button"
+                      title="Drag to reorder"
+                      aria-label="Drag to reorder"
+                      class="js-link-drag-handle mt-0.5 p-0.5 text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300 cursor-grab active:cursor-grabbing shrink-0 touch-none"
                     >
-                      {{ if $link.Title }}{{ $link.Title }}{{ else }}/{{ $link.Shorten }}{{ end }}
-                    </a>
-                    <p class="text-xs text-gray-500 dark:text-gray-400 truncate mt-0.5">
-                      {{ $link.URL }}
-                    </p>
+                      <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <path d="M7 2a2 2 0 1 0 .001 4.001A2 2 0 0 0 7 2Zm0 6a2 2 0 1 0 .001 4.001A2 2 0 0 0 7 8Zm0 6a2 2 0 1 0 .001 4.001A2 2 0 0 0 7 14Zm6-8a2 2 0 1 0-.001-4.001A2 2 0 0 0 13 6Zm0 2a2 2 0 1 0 .001 4.001A2 2 0 0 0 13 8Zm0 6a2 2 0 1 0 .001 4.001A2 2 0 0 0 13 14Z" />
+                      </svg>
+                    </button>
+                    <div class="min-w-0">
+                      <a
+                        href="/{{ $link.Shorten }}"
+                        target="_blank"
+                        class="text-sm font-semibold text-gray-900 dark:text-white hover:text-primary-600 dark:hover:text-primary-400 hover:underline block truncate"
+                      >
+                        {{ if $link.Title }}{{ $link.Title }}{{ else }}/{{ $link.Shorten }}{{ end }}
+                      </a>
+                      <p class="text-xs text-gray-500 dark:text-gray-400 truncate mt-0.5">
+                        {{ $link.URL }}
+                      </p>
+                    </div>
                   </div>
                   <span
                     class="inline-flex items-center px-2.5 py-0.5 text-xs font-medium bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300 shrink-0"
@@ -686,8 +730,18 @@
         {{ end }}
 
         <!-- Collections Sections -->
+        {{ if .Collections }}
+        <div
+          class="space-y-6 js-sortable"
+          data-handle=".js-col-drag-handle"
+          hx-patch="/admin/collections/reorder"
+          hx-trigger="reorder"
+          hx-include="this"
+          hx-swap="none"
+        >
         {{ range $colGroup := .Collections }}
         <section class="space-y-3 pt-2">
+          <input type="hidden" name="col_id" value="{{ $colGroup.Collection.ID }}" />
           <!-- Collection Header -->
           <div
             x-data="{ editingCol: false, deletingCol: false, isShow: {{ $colGroup.Collection.IsShow }} }"
@@ -697,6 +751,16 @@
               class="px-4 py-3 border shadow-sm transition-all flex flex-wrap items-center justify-between gap-2"
             >
               <div class="flex items-center gap-2 min-w-0">
+                <button
+                  type="button"
+                  title="Drag to reorder collection"
+                  aria-label="Drag to reorder collection"
+                  class="js-col-drag-handle p-0.5 text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300 cursor-grab active:cursor-grabbing shrink-0 touch-none"
+                >
+                  <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path d="M7 2a2 2 0 1 0 .001 4.001A2 2 0 0 0 7 2Zm0 6a2 2 0 1 0 .001 4.001A2 2 0 0 0 7 8Zm0 6a2 2 0 1 0 .001 4.001A2 2 0 0 0 7 14Zm6-8a2 2 0 1 0-.001-4.001A2 2 0 0 0 13 6Zm0 2a2 2 0 1 0 .001 4.001A2 2 0 0 0 13 8Zm0 6a2 2 0 1 0 .001 4.001A2 2 0 0 0 13 14Z" />
+                  </svg>
+                </button>
                 <h2 class="text-sm font-semibold text-gray-900 dark:text-white truncate">
                   {{ $colGroup.Collection.Name }}
                 </h2>
@@ -902,28 +966,48 @@
 
           <!-- Collection Links -->
           {{ if $colGroup.Links }}
-          <div class="space-y-3">
+          <div
+            class="space-y-3 js-sortable"
+            data-handle=".js-link-drag-handle"
+            hx-patch="/admin/redirections/reorder"
+            hx-trigger="reorder"
+            hx-include="this"
+            hx-swap="none"
+          >
             {{ range $link := $colGroup.Links }}
             <div
               x-data="{ editing: false, deleting: false, copied: false, isActive: {{ $link.IsActive }}, isShow: {{ $link.IsShow }} }"
             >
+              <input type="hidden" name="link_id" value="{{ $link.ID }}" />
 
               <div
                 :class="(isActive && isShow) ? 'bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-800' : 'bg-gray-50/80 border-dashed border-gray-300 dark:bg-gray-900/40 dark:border-gray-800 opacity-75'"
                 class="border p-4 shadow-sm transition-all flex flex-col gap-3"
               >
                 <div class="flex items-start justify-between gap-3">
-                  <div class="min-w-0">
-                    <a
-                      href="/{{ $link.Shorten }}"
-                      target="_blank"
-                      class="text-sm font-semibold text-gray-900 dark:text-white hover:text-primary-600 dark:hover:text-primary-400 hover:underline block truncate"
+                  <div class="flex items-start gap-2.5 min-w-0">
+                    <button
+                      type="button"
+                      title="Drag to reorder"
+                      aria-label="Drag to reorder"
+                      class="js-link-drag-handle mt-0.5 p-0.5 text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300 cursor-grab active:cursor-grabbing shrink-0 touch-none"
                     >
-                      {{ if $link.Title }}{{ $link.Title }}{{ else }}/{{ $link.Shorten }}{{ end }}
-                    </a>
-                    <p class="text-xs text-gray-500 dark:text-gray-400 truncate mt-0.5">
-                      {{ $link.URL }}
-                    </p>
+                      <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <path d="M7 2a2 2 0 1 0 .001 4.001A2 2 0 0 0 7 2Zm0 6a2 2 0 1 0 .001 4.001A2 2 0 0 0 7 8Zm0 6a2 2 0 1 0 .001 4.001A2 2 0 0 0 7 14Zm6-8a2 2 0 1 0-.001-4.001A2 2 0 0 0 13 6Zm0 2a2 2 0 1 0 .001 4.001A2 2 0 0 0 13 8Zm0 6a2 2 0 1 0 .001 4.001A2 2 0 0 0 13 14Z" />
+                      </svg>
+                    </button>
+                    <div class="min-w-0">
+                      <a
+                        href="/{{ $link.Shorten }}"
+                        target="_blank"
+                        class="text-sm font-semibold text-gray-900 dark:text-white hover:text-primary-600 dark:hover:text-primary-400 hover:underline block truncate"
+                      >
+                        {{ if $link.Title }}{{ $link.Title }}{{ else }}/{{ $link.Shorten }}{{ end }}
+                      </a>
+                      <p class="text-xs text-gray-500 dark:text-gray-400 truncate mt-0.5">
+                        {{ $link.URL }}
+                      </p>
+                    </div>
                   </div>
                   <span
                     class="inline-flex items-center px-2.5 py-0.5 text-xs font-medium bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300 shrink-0"
@@ -1227,6 +1311,8 @@
           </p>
           {{ end }}
         </section>
+        {{ end }}
+        </div>
         {{ end }}
 
         <!-- Empty State -->

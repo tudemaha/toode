@@ -13,6 +13,23 @@ type redirectionServiceImpl struct {
 	rr repository.RedirectionRepository
 }
 
+func (rs *redirectionServiceImpl) nextOrderForCollection(collectionID *string) int {
+	colKey := ""
+	if collectionID != nil {
+		colKey = *collectionID
+	}
+
+	nextOrder := 0
+	if existing, err := rs.rr.GetRedirections(&colKey, nil); err == nil && existing != nil {
+		for _, r := range *existing {
+			if r.Order >= nextOrder {
+				nextOrder = r.Order + 1
+			}
+		}
+	}
+	return nextOrder
+}
+
 func (rs *redirectionServiceImpl) Create(redirection dto.CreateRedirection) error {
 	var bsonCollectionID bson.ObjectID
 
@@ -25,6 +42,7 @@ func (rs *redirectionServiceImpl) Create(redirection dto.CreateRedirection) erro
 		Shorten:     redirection.Shorten,
 		URL:         redirection.URL,
 		AccessCount: 0,
+		Order:       rs.nextOrderForCollection(redirection.CollectionID),
 		IsActive:    redirection.IsActive,
 		IsShow:      redirection.IsShow,
 		CreatedAt:   time.Now(),
@@ -55,6 +73,7 @@ func (rs *redirectionServiceImpl) GetAll(collectionID *string, isShow *bool) (*[
 				Shorten:        rawRedirection.Shorten,
 				URL:            rawRedirection.URL,
 				AccessCount:    rawRedirection.AccessCount,
+				Order:          rawRedirection.Order,
 				IsActive:       rawRedirection.IsActive,
 				IsShow:         rawRedirection.IsShow,
 				CreatedAt:      rawRedirection.CreatedAt,
@@ -79,6 +98,18 @@ func (rs *redirectionServiceImpl) Update(id string, redirection dto.CreateRedire
 
 	now := time.Now()
 	if rawRedirection != nil {
+		oldColID := ""
+		if rawRedirection.CollectionID != nil {
+			oldColID = rawRedirection.CollectionID.Hex()
+		}
+		newColID := ""
+		if redirection.CollectionID != nil {
+			newColID = *redirection.CollectionID
+		}
+		if oldColID != newColID {
+			rawRedirection.Order = rs.nextOrderForCollection(redirection.CollectionID)
+		}
+
 		rawRedirection.Title = redirection.Title
 		rawRedirection.Shorten = redirection.Shorten
 		rawRedirection.URL = redirection.URL
@@ -98,6 +129,10 @@ func (rs *redirectionServiceImpl) Update(id string, redirection dto.CreateRedire
 	}
 
 	return nil
+}
+
+func (rs *redirectionServiceImpl) Reorder(ids []string) error {
+	return rs.rr.ReorderRedirections(ids)
 }
 
 func (rs *redirectionServiceImpl) Delete(id string) error {
