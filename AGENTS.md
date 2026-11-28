@@ -4,10 +4,11 @@ Guidelines and technical reference for coding agents working in `toode`.
 
 ## Project Overview
 
-`toode` (`github.com/tudemaha/toode`) is a personal self-hosted URL shortener and Linktree-style link organizer written in Go (`go 1.25.0`) and backed by MongoDB (`go.mongodb.org/mongo-driver/v2`).
+`toode` (`github.com/tudemaha/toode`) is a personal self-hosted URL shortener and organizer written in Go (`go 1.25.0`) and backed by MongoDB (`go.mongodb.org/mongo-driver/v2`).
 
 - **`/` (`GET /{$}`)**: Public read-only Linktree-style page displaying active, visible links grouped by collection (with uncategorized links at the top).
-- **`/admin` (`GET /admin`)**: Admin dashboard mirroring the public layout with CRUD operations for collections and links, plus inline visibility/active toggles.
+- **`/admin/login` (`GET`, `POST`) & `/admin/logout` (`POST`)**: Cookie-based sign-in and sign-out endpoints protecting `/admin`.
+- **`/admin` (`GET /admin`)**: Protected admin dashboard mirroring the public layout with CRUD operations for collections and links, plus inline visibility/active toggles.
 - **`/{shorten}` (`GET /{shorten}`)**: Short-link resolver that increments `access_count` and redirects (`303 See Other`), falling back to `DEFAULT_REDIRECT`.
 
 ## Architecture & Package Layout
@@ -40,7 +41,15 @@ internal/
 ### Routing & HTTP Conventions
 
 - Uses standard library `net/http` `ServeMux` pattern matching (`GET /{$}`, `GET /{shorten}`, `POST`, `PUT`, `PATCH`, `DELETE`).
+- `/admin/login` (`GET`, `POST`) and `/admin/logout` (`POST`) are public auth endpoints; `/admin` and all `/admin/*` CRUD/toggle endpoints are wrapped in `requireAuth` middleware.
+- Unauthenticated `requireAuth` responses redirect standard requests (`303 See Other` to `/admin/login`) and return `401 Unauthorized` with `HX-Redirect: /admin/login` for HTMX requests (`HX-Request: true`).
 - Note that `//go:embed *.html` embeds templates at compile time; live-reload servers (`air`) must rebuild the binary when HTML templates change.
+
+### Authentication (`internal/auth/session.go` & `internal/gui/templates/login.html`)
+
+- Stateless HMAC-SHA256 cookie session stored in `toode_admin_session` (`Path: "/admin"`, `HttpOnly: true`, `SameSite: Lax`, 7-day TTL, `Secure` when `r.TLS != nil` or `X-Forwarded-Proto: https`).
+- The signing key is derived via HMAC-SHA256 KDF (`"toode-session-kdf"`) from `ADMIN_USERNAME + ":" + ADMIN_PASSWORD`, so rotating either credential invalidates all active cookies.
+- Credentials (`ADMIN_USERNAME` and `ADMIN_PASSWORD`) are validated at startup in `pkg/controllers/controller_bootstrapper.go` and verified in constant time using `subtle.ConstantTimeCompare` on SHA-256 digests.
 
 ## UI & Frontend Conventions
 
@@ -58,7 +67,7 @@ internal/
 
 ### Admin Page (`internal/gui/templates/admin.html`)
 
-- **Header**: Title `to → {{ .PageTitle }}`, subtitle `{{ .ProfileName }} Personal Link Organizer`, and initials badge `{{ .ProfileInitial }}`.
+- **Header**: Title `to → {{ .PageTitle }}`, subtitle `{{ .ProfileName }} Personal Link Organizer`, initials badge `{{ .ProfileInitial }}`, plus **Preview** (`GET /`) and **Logout** (`POST /admin/logout`) actions.
 - **Buttons & Actions**:
   - Edit and Delete actions are icon-only SVG buttons.
   - Copy short-link control shows only the slug and clipboard icon with `cursor-copy` (no `"copy"` label text).
