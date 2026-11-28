@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>to → {{ .PageTitle }} — Sign in</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: {
+                50: "#fef9ec",
+                100: "#fdf0c8",
+                200: "#fbe08d",
+                300: "#f8ca52",
+                400: "#f6be30",
+                500: "#F4B41A",
+                600: "#d99011",
+                700: "#b46b11",
+                800: "#925315",
+                900: "#784415",
+                950: "#452307",
+              },
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body
+    class="min-h-screen bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-gray-100 antialiased selection:bg-primary-500/20 selection:text-primary-700 dark:selection:text-primary-300"
+  >
+    <div class="max-w-xl mx-auto px-4 py-12">
+      <!-- Profile / Header -->
+      <header class="text-center mb-8">
+        <div
+          class="inline-flex items-center justify-center w-16 h-16 bg-primary-500 text-gray-950 ring-4 ring-primary-100 dark:ring-primary-950/60 shadow-sm text-2xl font-bold mb-4"
+        >
+          {{ .ProfileInitial }}
+        </div>
+        <h1
+          class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white"
+        >
+          to → {{ .PageTitle }}
+        </h1>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+          Admin Sign In
+        </p>
+      </header>
+
+      <main class="space-y-4">
+        <!-- Error Alert Banner -->
+        {{ if .ErrorMsg }}
+        <div
+          role="alert"
+          class="flex items-center gap-3 p-4 text-sm text-red-800 border border-red-200 bg-red-50 dark:bg-gray-900 dark:text-red-400 dark:border-red-800/60"
+        >
+          <svg
+            class="w-4 h-4 shrink-0"
+            aria-hidden="true"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="2"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"
+            />
+          </svg>
+          <span>{{ .ErrorMsg }}</span>
+        </div>
+        {{ end }}
+
+        <!-- Sign In Form -->
+        <form
+          method="POST"
+          action="/admin/login"
+          class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 shadow-sm p-5 space-y-4"
+        >
+          <div>
+            <label
+              for="username"
+              class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300"
+              >Username</label
+            >
+            <input
+              type="text"
+              id="username"
+              name="username"
+              placeholder="Enter your admin username"
+              required
+              autofocus
+              autocomplete="username"
+              class="w-full px-3 py-2 text-sm text-gray-900 bg-white border border-gray-300 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-800 dark:border-gray-700 dark:text-white dark:placeholder-gray-500"
+            />
+          </div>
+          <div>
+            <label
+              for="password"
+              class="block mb-1.5 text-xs font-medium text-gray-700 dark:text-gray-300"
+              >Password</label
+            >
+            <input
+              type="password"
+              id="password"
+              name="password"
+              placeholder="Enter your admin password"
+              required
+              autocomplete="current-password"
+              class="w-full px-3 py-2 text-sm text-gray-900 bg-white border border-gray-300 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-800 dark:border-gray-700 dark:text-white dark:placeholder-gray-500"
+            />
+          </div>
+          <button
+            type="submit"
+            class="w-full inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-gray-950 bg-primary-500 hover:bg-primary-400 focus:outline-none focus:ring-4 focus:ring-primary-300 dark:bg-primary-500 dark:hover:bg-primary-400 dark:focus:ring-primary-800 shadow-sm transition-colors"
+          >
+            Sign In
+          </button>
+        </form>
+
+        <!-- Back to Public Page -->
+        <div class="text-center pt-2">
+          <a
+            href="/"
+            class="inline-flex items-center gap-1.5 text-xs font-medium text-gray-500 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400 transition-colors"
+          >
+            <svg
+              class="w-3.5 h-3.5"
+              aria-hidden="true"
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke-width="2"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"
+              />
+            </svg>
+            <span>Back to public page</span>
+          </a>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>
