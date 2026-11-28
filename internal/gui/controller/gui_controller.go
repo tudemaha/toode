@@ -411,6 +411,29 @@ func (gc *guiController) buildPublicBoardData() dto.BoardViewData {
 	return data
 }
 
+func (gc *guiController) reorderHandler(field string, reorder func([]string) error) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		_ = r.ParseForm()
+		ids := r.Form[field]
+		if len(ids) == 0 {
+			ids = r.Form["id"]
+		}
+		if err := reorder(ids); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+	}
+}
+
+func (gc *guiController) reorderCollectionsHandler() http.HandlerFunc {
+	return gc.reorderHandler("col_id", gc.cs.Reorder)
+}
+
+func (gc *guiController) reorderRedirectionsHandler() http.HandlerFunc {
+	return gc.reorderHandler("link_id", gc.rs.Reorder)
+}
+
 func (gc *guiController) publicPageHandler() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -432,11 +455,13 @@ func (gc *guiController) InitializeController() {
 
 	admin("GET /admin", gc.adminPageHandler())
 	admin("POST /admin/collections", gc.createCollectionHandler())
+	admin("PATCH /admin/collections/reorder", gc.reorderCollectionsHandler())
 	admin("PUT /admin/collections/{id}", gc.updateCollectionHandler())
 	admin("PATCH /admin/collections/{id}/toggle-show", gc.toggleCollectionShowHandler())
 	admin("DELETE /admin/collections/{id}", gc.deleteCollection())
 
 	admin("POST /admin/redirections", gc.createRedirectionHandler())
+	admin("PATCH /admin/redirections/reorder", gc.reorderRedirectionsHandler())
 	admin("PUT /admin/redirections/{id}", gc.updateRedirectionHandler())
 	admin("PATCH /admin/redirections/{id}/toggle-show", gc.toggleRedirectionShowHandler())
 	admin("PATCH /admin/redirections/{id}/toggle-active", gc.toggleRedirectionActiveHandler())

@@ -5,8 +5,10 @@ import (
 	"time"
 
 	"github.com/tudemaha/toode/internal/gui/model"
+	"github.com/tudemaha/toode/internal/gui/utils"
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
 type redirectionRepositoryImpl struct {
@@ -51,14 +53,19 @@ func (rr *redirectionRepositoryImpl) GetRedirections(collectionID *string, isSho
 
 	filter := bson.M{}
 	if collectionID != nil {
-		bsonCollectionID, _ := bson.ObjectIDFromHex(*collectionID)
-		filter["collection_id"] = bsonCollectionID
+		if *collectionID == "" {
+			filter["collection_id"] = nil
+		} else {
+			bsonCollectionID, _ := bson.ObjectIDFromHex(*collectionID)
+			filter["collection_id"] = bsonCollectionID
+		}
 	}
 	if isShow != nil {
 		filter["is_show"] = *isShow
 	}
 
-	cursor, err := rr.db.Collection("redirection").Find(context.TODO(), filter)
+	opts := options.Find().SetSort(bson.D{{Key: "order", Value: 1}, {Key: "created_at", Value: 1}})
+	cursor, err := rr.db.Collection("redirection").Find(context.TODO(), filter, opts)
 	if err != nil {
 		return nil, err
 	}
@@ -88,6 +95,10 @@ func (rr *redirectionRepositoryImpl) UpdateRedirection(data model.Redirection) e
 	}
 
 	return nil
+}
+
+func (rr *redirectionRepositoryImpl) ReorderRedirections(ids []string) error {
+	return utils.ReorderByIDs(rr.db.Collection("redirection"), ids)
 }
 
 func (rr *redirectionRepositoryImpl) DeleteRedirectionByID(redirectionID string) error {

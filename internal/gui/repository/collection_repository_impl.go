@@ -4,8 +4,10 @@ import (
 	"context"
 
 	"github.com/tudemaha/toode/internal/gui/model"
+	"github.com/tudemaha/toode/internal/gui/utils"
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
 type collectionRepositoryImpl struct {
@@ -27,8 +29,8 @@ func (cr *collectionRepositoryImpl) GetCollections(isActive *bool) (*[]model.Col
 	if isActive != nil {
 		filter["is_active"] = *isActive
 	}
-
-	cursor, err := cr.db.Collection("collection").Find(context.TODO(), filter)
+	opts := options.Find().SetSort(bson.D{{Key: "order", Value: 1}, {Key: "created_at", Value: 1}})
+	cursor, err := cr.db.Collection("collection").Find(context.TODO(), filter, opts)
 	if err != nil {
 		return nil, err
 	}
@@ -60,6 +62,10 @@ func (cr *collectionRepositoryImpl) UpdateCollection(data model.Collection) erro
 	}
 
 	return nil
+}
+
+func (cr *collectionRepositoryImpl) ReorderCollections(ids []string) error {
+	return utils.ReorderByIDs(cr.db.Collection("collection"), ids)
 }
 
 func (cr *collectionRepositoryImpl) DeleteCollection(id string) error {

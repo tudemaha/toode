@@ -14,8 +14,18 @@ type collectionServiceImpl struct {
 }
 
 func (cs *collectionServiceImpl) Create(collection dto.CreateCollection) error {
+	nextOrder := 0
+	if existing, err := cs.cr.GetCollections(nil); err == nil && existing != nil {
+		for _, c := range *existing {
+			if c.Order >= nextOrder {
+				nextOrder = c.Order + 1
+			}
+		}
+	}
+
 	rawCollection := model.Collection{
 		Name:      collection.Name,
+		Order:     nextOrder,
 		IsShow:    collection.IsShow,
 		CreatedAt: time.Now(),
 	}
@@ -38,6 +48,7 @@ func (cs *collectionServiceImpl) GetAllWithFilter(isActive *bool) (*[]dto.Collec
 			collection := dto.CollectionData{
 				ID:        rawCollection.ID.Hex(),
 				Name:      rawCollection.Name,
+				Order:     rawCollection.Order,
 				IsShow:    rawCollection.IsShow,
 				CreatedAt: rawCollection.CreatedAt,
 				UpdatedAt: rawCollection.UpdatedAt,
@@ -67,6 +78,10 @@ func (cs *collectionServiceImpl) Update(id string, collection dto.CreateCollecti
 	}
 
 	return nil
+}
+
+func (cs *collectionServiceImpl) Reorder(ids []string) error {
+	return cs.cr.ReorderCollections(ids)
 }
 
 func (cs *collectionServiceImpl) Delete(id string) error {

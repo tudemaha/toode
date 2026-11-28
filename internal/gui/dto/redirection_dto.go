@@ -18,6 +18,7 @@ type RedirectionData struct {
 	URL            string
 	AccessCount    uint
 	CollectionID   string
+	Order          int
 	IsActive       bool
 	IsShow         bool
 	CreatedAt      time.Time

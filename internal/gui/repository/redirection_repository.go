@@ -9,6 +9,7 @@ type RedirectionRepository interface {
 	GetRedirections(collectionID *string, isShow *bool) (*[]model.Redirection, error)
 	IncreaseAccessCount(shortURL string) error
 	UpdateRedirection(data model.Redirection) error
+	ReorderRedirections(ids []string) error
 	DeleteRedirectionByID(redirectionID string) error
 	DeleteRedirectionByCollectionID(collectionId string) error
 }
